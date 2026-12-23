@@ -2,10 +2,19 @@
 
 import { CheckSquare, Square, Clock } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
+import AuthGuard from "@/components/AuthGuard";
 import MedicineCard from "@/components/MedicineCard";
 import PatientSwitcher from "@/components/PatientSwitcher";
 
 export default function MedicinePage() {
+  return (
+    <AuthGuard>
+      <MedicineContent />
+    </AuthGuard>
+  );
+}
+
+function MedicineContent() {
   const {
     lang,
     t,

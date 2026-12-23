@@ -15,6 +15,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
+import AuthGuard from "@/components/AuthGuard";
 import MaharashtraMap from "@/components/MaharashtraMap";
 import { HELPER_CATEGORIES, HELPERS_DIRECTORY } from "@/data/data";
 import {
@@ -23,6 +24,14 @@ import {
 } from "@/data/validation";
 
 export default function HelpersPage() {
+  return (
+    <AuthGuard>
+      <HelpersContent />
+    </AuthGuard>
+  );
+}
+
+function HelpersContent() {
   const { lang, t, bookings, addBooking, cancelBooking } = useApp();
   const [selectedService, setSelectedService] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");

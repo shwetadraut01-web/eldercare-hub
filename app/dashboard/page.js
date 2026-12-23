@@ -21,6 +21,7 @@ import {
   Stethoscope,
 } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
+import AuthGuard from "@/components/AuthGuard";
 import DashboardCard from "@/components/DashboardCard";
 import {
   assessBloodPressure,
@@ -30,10 +31,19 @@ import {
 import { validatePatientProfile } from "@/data/alertUtils";
 
 export default function DashboardPage() {
+  return (
+    <AuthGuard>
+      <DashboardContent />
+    </AuthGuard>
+  );
+}
+
+function DashboardContent() {
   const {
     lang,
     t,
-    patients,
+    currentUser,
+    visiblePatients,
     activePatientId,
     setActivePatientId,
     getPatientMedicinesWithStatus,
@@ -153,7 +163,7 @@ export default function DashboardPage() {
             {t.dashboard.title}
           </h1>
           <p className="mt-1 text-xl text-slate-600">
-            {displayName} · {t.switcher.watchingCount} {patients.length}{" "}
+            {displayName} · {t.switcher.watchingCount} {visiblePatients.length}{" "}
             {t.switcher.patientsUnit}
           </p>
         </div>
@@ -178,7 +188,7 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {/* Family Multi-Patient Simultaneous Monitor */}
+      {/* Role-Scoped Multi-Patient Monitor */}
       <section className="rounded-3xl border-2 border-blue-100 bg-brand-blueSoft/50 p-5 shadow-sm sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -187,7 +197,7 @@ export default function DashboardPage() {
             </span>
             <div>
               <h2 className="text-xl font-extrabold text-slate-900 sm:text-2xl">
-                {t.switcher.familyMonitorTitle} ({patients.length})
+                {t.switcher.familyMonitorTitle} ({visiblePatients.length})
               </h2>
               <p className="text-sm font-medium text-slate-600 sm:text-base">
                 {t.switcher.familyMonitorSubtitle}
@@ -195,17 +205,19 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <Link
-            href="/register"
-            className="inline-flex items-center gap-2 rounded-2xl bg-brand-green px-5 py-3 text-base font-bold text-white hover:bg-brand-greenDark"
-          >
-            <UserPlus className="h-5 w-5" aria-hidden="true" />
-            {t.switcher.registerAnother}
-          </Link>
+          {currentUser?.role !== "patient" && (
+            <Link
+              href="/register"
+              className="inline-flex items-center gap-2 rounded-2xl bg-brand-green px-5 py-3 text-base font-bold text-white hover:bg-brand-greenDark"
+            >
+              <UserPlus className="h-5 w-5" aria-hidden="true" />
+              {t.switcher.registerAnother}
+            </Link>
+          )}
         </div>
 
         <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {patients.map((p) => {
+          {visiblePatients.map((p) => {
             const pName = typeof p.name === "string" ? p.name : p.name[lang];
             const pLoc = typeof p.location === "string" ? p.location : p.location[lang];
             const isActive = p.id === activePatientId;

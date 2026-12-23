@@ -17,9 +17,10 @@ import {
   Pill,
   PhoneCall,
   UserPlus,
+  LogIn,
 } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
-import { PROJECT_LINKS } from "@/data/data";
+import { ELDERLY_PROFILE, PROJECT_LINKS } from "@/data/data";
 
 const CARD_ICONS = [
   Activity,
@@ -31,17 +32,19 @@ const CARD_ICONS = [
 ];
 
 export default function HomePage() {
-  const { lang, t, patientProfile, fallStatus } = useApp();
+  const { lang, t, currentUser, patientProfile, fallStatus } = useApp();
   const [videoModalOpen, setVideoModalOpen] = useState(false);
 
+  const shownProfile = currentUser ? patientProfile : ELDERLY_PROFILE;
+  const shownFallStatus = currentUser ? fallStatus : "safe";
   const displayName =
-    typeof patientProfile.name === "string"
-      ? patientProfile.name
-      : patientProfile.name[lang];
+    typeof shownProfile.name === "string"
+      ? shownProfile.name
+      : shownProfile.name[lang];
   const displayLocation =
-    typeof patientProfile.location === "string"
-      ? patientProfile.location
-      : patientProfile.location[lang];
+    typeof shownProfile.location === "string"
+      ? shownProfile.location
+      : shownProfile.location[lang];
 
   const handleWatchVideo = () => {
     if (PROJECT_LINKS.videoUrl && PROJECT_LINKS.videoUrl.trim().length > 0) {
@@ -71,6 +74,16 @@ export default function HomePage() {
 
           {/* Primary Action Buttons (20px+ text) */}
           <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap">
+            {!currentUser && (
+              <Link
+                href="/login"
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-brand-blue px-5 py-4 text-xl font-bold text-white shadow-sm transition-colors hover:bg-brand-blueDark"
+              >
+                <LogIn className="h-5 w-5 shrink-0" aria-hidden="true" />
+                {t.nav.login}
+              </Link>
+            )}
+
             <Link
               href="/register"
               className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-brand-green px-5 py-4 text-xl font-bold text-white shadow-sm transition-colors hover:bg-brand-greenDark"
@@ -79,13 +92,15 @@ export default function HomePage() {
               {t.home.btnRegister}
             </Link>
 
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-brand-blue px-5 py-4 text-xl font-bold text-white shadow-sm transition-colors hover:bg-brand-blueDark"
-            >
-              <Activity className="h-5 w-5 shrink-0" aria-hidden="true" />
-              {t.home.btnDashboard}
-            </Link>
+            {currentUser && (
+              <Link
+                href="/dashboard"
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-brand-blue px-5 py-4 text-xl font-bold text-white shadow-sm transition-colors hover:bg-brand-blueDark"
+              >
+                <Activity className="h-5 w-5 shrink-0" aria-hidden="true" />
+                {t.home.btnDashboard}
+              </Link>
+            )}
 
             <Link
               href="/fall-detection"
@@ -110,9 +125,9 @@ export default function HomePage() {
         <div className="lg:col-span-5">
           <div className="rounded-3xl border-2 border-blue-100 bg-white p-6 shadow-md">
             <div className="overflow-hidden rounded-2xl border border-slate-100">
-              {patientProfile.avatar ? (
+              {shownProfile.avatar ? (
                 <img
-                  src={patientProfile.avatar}
+                  src={shownProfile.avatar}
                   alt={displayName}
                   className="h-64 w-full object-cover object-top"
                 />
@@ -129,16 +144,16 @@ export default function HomePage() {
                 </p>
                 <p className="mt-0.5 flex items-center gap-1.5 text-base font-medium text-slate-600">
                   <MapPin className="h-4 w-4 text-brand-blue" aria-hidden="true" />
-                  {displayLocation} · {patientProfile.age} {t.dashboard.years}
+                  {displayLocation} · {shownProfile.age} {t.dashboard.years}
                 </p>
               </div>
               <span
                 className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-base font-extrabold text-white ${
-                  fallStatus === "detected" ? "bg-brand-red" : "bg-brand-green"
+                  shownFallStatus === "detected" ? "bg-brand-red" : "bg-brand-green"
                 }`}
               >
                 <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
-                {fallStatus === "detected"
+                {shownFallStatus === "detected"
                   ? t.dashboard.fallDetected
                   : t.dashboard.safe}
               </span>

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, useCallback } from "react";
+import { createContext, useContext, useEffect, useState, useCallback, useMemo } from "react";
 import {
   DEMO_VITALS_SNAPSHOTS,
   ELDERLY_PROFILE,
@@ -12,6 +12,13 @@ import {
   TRANSLATIONS,
 } from "@/data/data";
 import { formatReadableDateTime } from "@/data/validation";
+import {
+  DEMO_ACCOUNT_SEEDS,
+  DEMO_PASSWORD_PLAIN,
+  getVisiblePatientsForUser,
+  hashPassword,
+  normalizeLoginId,
+} from "@/data/auth";
 import {
   buildEmergencyMessage,
   dispatchAutomaticAlert,
@@ -47,6 +54,7 @@ function buildDefaultDemoPatient() {
   return {
     id: "patient-demo-1",
     isDemo: true,
+    loginEmail: "patient@demo.com",
     name: clone(ELDERLY_PROFILE.name),
     age: ELDERLY_PROFILE.age,
     gender: "Female",
@@ -68,6 +76,8 @@ function buildDefaultDemoPatient() {
 export function AppProvider({ children }) {
   const [lang, setLang] = useState("en");
   const [patients, setPatients] = useState([buildDefaultDemoPatient()]);
+  const [accounts, setAccounts] = useState([]);
+  const [currentUser, setCurrentUser] = useState(null);
   const [activePatientId, setActivePatientId] = useState("patient-demo-1");
 
   const [selectedScenarioId, setSelectedScenarioId] = useState("general");
@@ -84,49 +94,81 @@ export function AppProvider({ children }) {
   const [sosDuplicateWarning, setSosDuplicateWarning] = useState(false);
   const [hydrated, setHydrated] = useState(false);
 
-  // Hydrate persisted language & multi-patient state
+  // Hydrate persisted language, patients, hashed accounts & current session
   useEffect(() => {
-    try {
-      const savedLang = window.localStorage.getItem("eldercare-lang");
-      if (savedLang === "en" || savedLang === "ja") {
-        setLang(savedLang);
-      }
-      const savedV2 = window.localStorage.getItem("eldercare-v2-state");
-      if (savedV2) {
-        const parsed = JSON.parse(savedV2);
-        if (Array.isArray(parsed.patients) && parsed.patients.length > 0) {
-          setPatients(parsed.patients);
-          if (
-            parsed.activePatientId &&
-            parsed.patients.some((p) => p.id === parsed.activePatientId)
-          ) {
-            setActivePatientId(parsed.activePatientId);
-          } else {
-            setActivePatientId(parsed.patients[0].id);
+    let mounted = true;
+
+    async function init() {
+      const demoHash = await hashPassword(DEMO_PASSWORD_PLAIN);
+      const demoAccounts = DEMO_ACCOUNT_SEEDS.map((seed) => ({
+        ...seed,
+        passwordHash: demoHash,
+      }));
+
+      try {
+        const savedLang = window.localStorage.getItem("eldercare-lang");
+        if (mounted && (savedLang === "en" || savedLang === "ja")) {
+          setLang(savedLang);
+        }
+
+        const savedV3 = window.localStorage.getItem("eldercare-v3-auth");
+        if (savedV3 && mounted) {
+          const parsed = JSON.parse(savedV3);
+          if (Array.isArray(parsed.patients) && parsed.patients.length > 0) {
+            setPatients(parsed.patients);
           }
+          if (Array.isArray(parsed.accounts) && parsed.accounts.length > 0) {
+            // Ensure demo accounts always remain available if not removed
+            const existingEmails = new Set(
+              parsed.accounts.map((a) => normalizeLoginId(a.email))
+            );
+            const merged = [
+              ...parsed.accounts,
+              ...demoAccounts.filter((d) => !existingEmails.has(normalizeLoginId(d.email))),
+            ];
+            setAccounts(merged);
+          } else {
+            setAccounts(demoAccounts);
+          }
+          if (parsed.currentUser && parsed.currentUser.email) {
+            setCurrentUser(parsed.currentUser);
+          }
+          if (parsed.activePatientId) {
+            setActivePatientId(parsed.activePatientId);
+          }
+          if (Array.isArray(parsed.bookings)) setBookings(parsed.bookings);
+          if (Array.isArray(parsed.customReminders)) {
+            setCustomReminders(parsed.customReminders);
+          }
+        } else if (mounted) {
+          setAccounts(demoAccounts);
         }
-        if (Array.isArray(parsed.bookings)) setBookings(parsed.bookings);
-        if (Array.isArray(parsed.customReminders)) {
-          setCustomReminders(parsed.customReminders);
-        }
+      } catch {
+        if (mounted) setAccounts(demoAccounts);
       }
-    } catch {
-      // Ignore storage errors
+
+      const updateClock = () => {
+        const now = new Date();
+        setCurrentMinutes(now.getHours() * 60 + now.getMinutes());
+        setLastCheckedTime(
+          now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        );
+      };
+      updateClock();
+      const timer = window.setInterval(updateClock, 30000);
+      if (mounted) setHydrated(true);
+
+      return () => window.clearInterval(timer);
     }
 
-    const updateClock = () => {
-      const now = new Date();
-      setCurrentMinutes(now.getHours() * 60 + now.getMinutes());
-      setLastCheckedTime(
-        now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-      );
-    };
-    updateClock();
-    const timer = window.setInterval(updateClock, 30000);
-    setHydrated(true);
+    let cleanupTimer;
+    init().then((fn) => {
+      cleanupTimer = fn;
+    });
 
     return () => {
-      window.clearInterval(timer);
+      mounted = false;
+      if (cleanupTimer) cleanupTimer();
       stopEmergencyAlarm();
     };
   }, []);
@@ -145,9 +187,11 @@ export function AppProvider({ children }) {
     if (!hydrated) return;
     try {
       window.localStorage.setItem(
-        "eldercare-v2-state",
+        "eldercare-v3-auth",
         JSON.stringify({
           patients,
+          accounts,
+          currentUser,
           activePatientId,
           bookings,
           customReminders,
@@ -156,96 +200,227 @@ export function AppProvider({ children }) {
     } catch {
       // Ignore storage errors
     }
-  }, [patients, activePatientId, bookings, customReminders, hydrated]);
+  }, [
+    patients,
+    accounts,
+    currentUser,
+    activePatientId,
+    bookings,
+    customReminders,
+    hydrated,
+  ]);
 
   const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
 
-  const activePatient =
-    patients.find((p) => p.id === activePatientId) || patients[0];
+  // Strict role-based visible patients
+  const visiblePatients = useMemo(
+    () => getVisiblePatientsForUser(patients, currentUser),
+    [patients, currentUser]
+  );
+
+  // Keep activePatient strictly scoped inside visiblePatients when logged in
+  const activePatient = useMemo(() => {
+    if (visiblePatients.length > 0) {
+      return (
+        visiblePatients.find((p) => p.id === activePatientId) ||
+        visiblePatients[0]
+      );
+    }
+    return patients[0];
+  }, [visiblePatients, activePatientId, patients]);
+
+  const currentActiveId = activePatient?.id || "";
 
   const updateActivePatient = useCallback(
     (updater) => {
       setPatients((prev) =>
         prev.map((p) => {
-          if (p.id !== activePatientId) return p;
+          if (p.id !== currentActiveId) return p;
           return typeof updater === "function" ? updater(p) : { ...p, ...updater };
         })
       );
     },
-    [activePatientId]
+    [currentActiveId]
   );
 
-  // Register a brand-new patient with mandatory >=3 family members + >=1 family doctor
-  const registerPatient = useCallback(({ profile, familyMembers, doctor }) => {
-    const newId = `patient-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
-    const familyContacts = familyMembers.map((m, idx) => ({
-      id: `fam-${Date.now()}-${idx}`,
-      name: { en: m.name, ja: m.name },
-      role: { en: m.relation || "Family", ja: m.relation || "家族" },
-      phone: m.phone,
-      email: m.email || "",
-      relation: { en: "Registered Family Member", ja: "登録済みの家族" },
-      isDoctor: false,
-      isDemo: false,
-    }));
+  // Login using role + email + SHA-256 verified password
+  const login = useCallback(
+    async ({ email, password, role }) => {
+      const normalized = normalizeLoginId(email);
+      const account = accounts.find(
+        (a) => normalizeLoginId(a.email) === normalized
+      );
+      if (!account) {
+        return { ok: false, errorCode: "invalidCredentials" };
+      }
+      if (role && account.role !== role) {
+        return { ok: false, errorCode: "wrongRole" };
+      }
+      const hashed = await hashPassword(password);
+      if (hashed !== account.passwordHash) {
+        return { ok: false, errorCode: "invalidCredentials" };
+      }
 
-    const doctorContact = {
-      id: `doc-${Date.now()}`,
-      name: { en: doctor.name, ja: doctor.name },
-      role: { en: "Family Doctor", ja: "かかりつけ医" },
-      phone: doctor.phone,
-      email: doctor.email || "",
-      relation: {
-        en: doctor.clinic ? `Clinic: ${doctor.clinic}` : "Monitoring Family Doctor",
-        ja: doctor.clinic ? `病院・医院：${doctor.clinic}` : "担当かかりつけ医",
-      },
-      isDoctor: true,
-      isDemo: false,
-    };
+      const sessionUser = {
+        email: account.email,
+        role: account.role,
+        name: account.name,
+        patientId: account.patientId || null,
+      };
+      setCurrentUser(sessionUser);
 
-    const newPatient = {
-      id: newId,
-      isDemo: false,
-      name: { en: profile.name, ja: profile.name },
-      age: Number(profile.age),
-      gender: profile.gender || "",
-      location: { en: profile.location, ja: profile.location },
-      bloodGroup: profile.bloodGroup || "",
-      medicalNotes: profile.medicalNotes || "",
-      avatar: "",
-      snapshotIndex: 0,
-      demoUpdatedAt: "",
-      fallStatus: "safe",
-      sosActive: false,
-      contacts: [...familyContacts, doctorContact],
-      medicines: clone(INITIAL_MEDICINES),
-      routine: clone(INITIAL_ROUTINE).map((item) => ({ ...item, done: false })),
-      alertLog: [
-        {
-          id: `reg-${Date.now()}`,
-          time: formatCurrentTime(),
-          type: "safe",
-          alert: {
-            en: `Patient registered with ${familyMembers.length} family members & Dr. ${doctor.name}`,
-            ja: `家族${familyMembers.length}名・担当医（${doctor.name}）とともに登録完了`,
-          },
-          toWhom: {
-            en: [...familyMembers.map((f) => f.name), doctor.name].join(", "),
-            ja: [...familyMembers.map((f) => f.name), doctor.name].join("、"),
-          },
-        },
-      ],
-    };
+      const allowed = getVisiblePatientsForUser(patients, sessionUser);
+      if (allowed.length > 0) {
+        setActivePatientId(allowed[0].id);
+      }
+      return { ok: true, user: sessionUser };
+    },
+    [accounts, patients]
+  );
 
-    setPatients((prev) => [...prev, newPatient]);
-    setActivePatientId(newId);
-    return newId;
+  const logout = useCallback(() => {
+    stopEmergencyAlarm();
+    setAlarmPlaying(false);
+    setCurrentUser(null);
+    setAutoAlertStatus(null);
   }, []);
+
+  // Register a new patient WITH separate logins for Patient, 3+ Family Members, and Doctor
+  const registerPatient = useCallback(
+    async ({ profile, familyMembers, doctor }) => {
+      const pEmail = normalizeLoginId(profile.email);
+      const existingPatientAcc = accounts.find(
+        (a) => normalizeLoginId(a.email) === pEmail
+      );
+      if (existingPatientAcc) {
+        return { ok: false, errorCode: "patientEmailTaken" };
+      }
+
+      const newId = `patient-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+      const newAccounts = [];
+
+      // 1. Patient Account
+      const pHash = await hashPassword(profile.password);
+      newAccounts.push({
+        email: pEmail,
+        role: "patient",
+        name: profile.name,
+        patientId: newId,
+        passwordHash: pHash,
+      });
+
+      // 2. Family Member Accounts (link existing family email if already registered)
+      const familyContacts = [];
+      for (let i = 0; i < familyMembers.length; i += 1) {
+        const m = familyMembers[i];
+        const mEmail = normalizeLoginId(m.email);
+        const already = accounts.find((a) => normalizeLoginId(a.email) === mEmail);
+        if (!already) {
+          const mHash = await hashPassword(m.password);
+          newAccounts.push({
+            email: mEmail,
+            role: "family",
+            name: `${m.name} (${m.relation || "Family"})`,
+            patientId: null,
+            passwordHash: mHash,
+          });
+        }
+        familyContacts.push({
+          id: `fam-${Date.now()}-${i}`,
+          name: { en: m.name, ja: m.name },
+          role: { en: m.relation || "Family", ja: m.relation || "家族" },
+          phone: m.phone,
+          email: mEmail,
+          relation: { en: "Registered Family Member", ja: "登録済みの家族" },
+          isDoctor: false,
+          isDemo: false,
+        });
+      }
+
+      // 3. Family Doctor Account (link existing doctor email if already registered)
+      const dEmail = normalizeLoginId(doctor.email);
+      const existingDoc = accounts.find((a) => normalizeLoginId(a.email) === dEmail);
+      if (!existingDoc) {
+        const dHash = await hashPassword(doctor.password);
+        newAccounts.push({
+          email: dEmail,
+          role: "doctor",
+          name: doctor.name,
+          patientId: null,
+          passwordHash: dHash,
+        });
+      }
+
+      const doctorContact = {
+        id: `doc-${Date.now()}`,
+        name: { en: doctor.name, ja: doctor.name },
+        role: { en: "Family Doctor", ja: "かかりつけ医" },
+        phone: doctor.phone,
+        email: dEmail,
+        relation: {
+          en: doctor.clinic ? `Clinic: ${doctor.clinic}` : "Monitoring Family Doctor",
+          ja: doctor.clinic ? `病院・医院：${doctor.clinic}` : "担当かかりつけ医",
+        },
+        isDoctor: true,
+        isDemo: false,
+      };
+
+      const newPatient = {
+        id: newId,
+        isDemo: false,
+        loginEmail: pEmail,
+        name: { en: profile.name, ja: profile.name },
+        age: Number(profile.age),
+        gender: profile.gender || "",
+        location: { en: profile.location, ja: profile.location },
+        bloodGroup: profile.bloodGroup || "",
+        medicalNotes: profile.medicalNotes || "",
+        avatar: "",
+        snapshotIndex: 0,
+        demoUpdatedAt: "",
+        fallStatus: "safe",
+        sosActive: false,
+        contacts: [...familyContacts, doctorContact],
+        medicines: clone(INITIAL_MEDICINES),
+        routine: clone(INITIAL_ROUTINE).map((item) => ({ ...item, done: false })),
+        alertLog: [
+          {
+            id: `reg-${Date.now()}`,
+            time: formatCurrentTime(),
+            type: "safe",
+            alert: {
+              en: `Patient registered with ${familyMembers.length} family logins & Dr. ${doctor.name}`,
+              ja: `家族${familyMembers.length}名・担当医（${doctor.name}）の個別ログインを作成`,
+            },
+            toWhom: {
+              en: [...familyMembers.map((f) => f.name), doctor.name].join(", "),
+              ja: [...familyMembers.map((f) => f.name), doctor.name].join("、"),
+            },
+          },
+        ],
+      };
+
+      setAccounts((prev) => [...prev, ...newAccounts]);
+      setPatients((prev) => [...prev, newPatient]);
+      setActivePatientId(newId);
+      return { ok: true, patientId: newId };
+    },
+    [accounts]
+  );
+
+  const accountExistsByEmail = useCallback(
+    (email) => {
+      const normalized = normalizeLoginId(email);
+      if (!normalized) return null;
+      return accounts.find((a) => normalizeLoginId(a.email) === normalized) || null;
+    },
+    [accounts]
+  );
 
   const removePatient = useCallback(
     (id) => {
       setPatients((prev) => {
-        if (prev.length <= 1) return prev; // Keep at least 1 patient profile
+        if (prev.length <= 1) return prev;
         const next = prev.filter((p) => p.id !== id);
         if (activePatientId === id) {
           setActivePatientId(next[0].id);
@@ -257,7 +432,7 @@ export function AppProvider({ children }) {
   );
 
   const vitals =
-    DEMO_VITALS_SNAPSHOTS[activePatient.snapshotIndex || 0] ||
+    DEMO_VITALS_SNAPSHOTS[activePatient?.snapshotIndex || 0] ||
     DEMO_VITALS_SNAPSHOTS[0];
 
   const loadNextDemoData = useCallback(() => {
@@ -292,7 +467,7 @@ export function AppProvider({ children }) {
             name: { en: contact.name, ja: contact.name },
             role: { en: contact.role || "Family", ja: contact.role || "家族" },
             phone: contact.phone,
-            email: contact.email || "",
+            email: normalizeLoginId(contact.email || ""),
             relation: {
               en: contact.role === "Doctor" ? "Monitoring Doctor" : "Saved Emergency Contact",
               ja: contact.role === "Doctor" ? "担当医師" : "登録済みの緊急連絡先",
@@ -353,7 +528,7 @@ export function AppProvider({ children }) {
 
   const buildRecipientsLabel = useCallback(
     (targetLang) => {
-      const list = activePatient.contacts || [];
+      const list = activePatient?.contacts || [];
       if (list.length === 0) {
         return targetLang === "ja" ? "連絡先未登録" : "No contacts saved";
       }
@@ -362,7 +537,7 @@ export function AppProvider({ children }) {
         .map((c) => getContactDisplayName(c, targetLang))
         .join(", ");
     },
-    [activePatient.contacts]
+    [activePatient]
   );
 
   const getCurrentEmergencyMessage = useCallback(
@@ -386,18 +561,18 @@ export function AppProvider({ children }) {
     async (source, coords) => {
       const message = getCurrentEmergencyMessage(source, coords);
       const pName =
-        typeof activePatient.name === "string"
+        typeof activePatient?.name === "string"
           ? activePatient.name
-          : activePatient.name.en;
+          : activePatient?.name?.en || "Patient";
       const subject = `ElderCare Hub EMERGENCY (${source}) - ${pName}`;
       const status = await dispatchAutomaticAlert({
-        contacts: activePatient.contacts || [],
+        contacts: activePatient?.contacts || [],
         message,
         subject,
       });
       setAutoAlertStatus(status);
     },
-    [activePatient.contacts, activePatient.name, getCurrentEmergencyMessage]
+    [activePatient, getCurrentEmergencyMessage]
   );
 
   const triggerFallAlertSent = useCallback(async () => {
@@ -533,24 +708,32 @@ export function AppProvider({ children }) {
   const medicinesWithEffectiveStatus = getPatientMedicinesWithStatus(activePatient);
 
   const value = {
+    hydrated,
     lang,
     setLang,
     t,
-    // Multi-patient state
+    // Auth & Role-Based Scoping
+    currentUser,
+    accounts,
+    accountExistsByEmail,
+    login,
+    logout,
+    // Multi-patient state (patients = all, visiblePatients = role-scoped!)
     patients,
+    visiblePatients,
     activePatient,
-    activePatientId,
+    activePatientId: currentActiveId,
     setActivePatientId,
     registerPatient,
     removePatient,
     getPatientMedicinesWithStatus,
     // Active patient convenience bindings
     vitals,
-    demoUpdatedAt: activePatient.demoUpdatedAt || "",
+    demoUpdatedAt: activePatient?.demoUpdatedAt || "",
     loadNextDemoData,
     patientProfile: activePatient,
     updatePatientProfile,
-    contacts: activePatient.contacts || [],
+    contacts: activePatient?.contacts || [],
     addContact,
     deleteContact,
     selectedScenarioId,
@@ -562,18 +745,18 @@ export function AppProvider({ children }) {
     alarmPlaying,
     stopAlarm,
     getCurrentEmergencyMessage,
-    fallStatus: activePatient.fallStatus || "safe",
+    fallStatus: activePatient?.fallStatus || "safe",
     setFallStatus,
-    sosActive: Boolean(activePatient.sosActive),
+    sosActive: Boolean(activePatient?.sosActive),
     sosDuplicateWarning,
     lastCheckedTime,
-    alertLog: activePatient.alertLog || [],
+    alertLog: activePatient?.alertLog || [],
     triggerFallAlertSent,
     triggerSOSAlert,
     resetToSafe,
     medicines: medicinesWithEffectiveStatus,
     setMedicineStatus,
-    routine: activePatient.routine || [],
+    routine: activePatient?.routine || [],
     toggleRoutineItem,
     // Shared booking & custom reminders
     bookings,

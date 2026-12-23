@@ -18,6 +18,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
+import AuthGuard from "@/components/AuthGuard";
 import SOSButton from "@/components/SOSButton";
 import PatientSwitcher from "@/components/PatientSwitcher";
 import {
@@ -29,6 +30,14 @@ import {
 } from "@/data/alertUtils";
 
 export default function EmergencyPage() {
+  return (
+    <AuthGuard>
+      <EmergencyContent />
+    </AuthGuard>
+  );
+}
+
+function EmergencyContent() {
   const {
     lang,
     t,

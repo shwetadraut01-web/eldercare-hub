@@ -5,7 +5,8 @@ import { UserPlus, Users, AlertTriangle, ShieldCheck } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
 
 export default function PatientSwitcher() {
-  const { lang, t, patients, activePatientId, setActivePatientId } = useApp();
+  const { lang, t, currentUser, visiblePatients, activePatientId, setActivePatientId } =
+    useApp();
 
   const getName = (p) => (typeof p.name === "string" ? p.name : p.name[lang]);
 
@@ -16,7 +17,7 @@ export default function PatientSwitcher() {
           <Users className="h-5 w-5" aria-hidden="true" />
           {t.switcher.label}:
         </span>
-        {patients.map((p) => {
+        {visiblePatients.map((p) => {
           const isActive = p.id === activePatientId;
           const isAlert = p.fallStatus === "detected";
           return (
@@ -47,13 +48,15 @@ export default function PatientSwitcher() {
         })}
       </div>
 
-      <Link
-        href="/register"
-        className="inline-flex items-center gap-1.5 rounded-xl bg-brand-green px-4 py-2 text-base font-bold text-white hover:bg-brand-greenDark"
-      >
-        <UserPlus className="h-4 w-4" aria-hidden="true" />
-        {t.switcher.registerAnother}
-      </Link>
+      {currentUser?.role !== "patient" && (
+        <Link
+          href="/register"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-brand-green px-4 py-2 text-base font-bold text-white hover:bg-brand-greenDark"
+        >
+          <UserPlus className="h-4 w-4" aria-hidden="true" />
+          {t.switcher.registerAnother}
+        </Link>
+      )}
     </div>
   );
 }

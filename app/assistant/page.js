@@ -14,6 +14,7 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
+import AuthGuard from "@/components/AuthGuard";
 import { SAMPLE_MEDICINE_INFO, getAssistantReply } from "@/data/data";
 import {
   getTodayDateString,
@@ -24,6 +25,14 @@ import {
 } from "@/data/validation";
 
 export default function AssistantPage() {
+  return (
+    <AuthGuard>
+      <AssistantContent />
+    </AuthGuard>
+  );
+}
+
+function AssistantContent() {
   const {
     lang,
     t,

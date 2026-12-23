@@ -1,31 +1,44 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { ShieldCheck, Menu, X } from "lucide-react";
+import { ShieldCheck, Menu, X, LogOut, LogIn } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
 
 export default function Navbar() {
   const pathname = usePathname();
-  const { lang, setLang, t, patients } = useApp();
+  const router = useRouter();
+  const { lang, setLang, t, currentUser, logout, visiblePatients } = useApp();
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const anyAlert = patients.some((p) => p.fallStatus === "detected");
+  const anyAlert = visiblePatients.some((p) => p.fallStatus === "detected");
 
-  const links = [
-    { href: "/", label: t.nav.home },
-    { href: "/register", label: t.nav.register },
-    { href: "/dashboard", label: t.nav.dashboard },
-    { href: "/fall-detection", label: t.nav.fall },
-    { href: "/emergency", label: t.nav.emergency },
-    { href: "/medicine", label: t.nav.medicine },
-    { href: "/helpers", label: t.nav.helpers },
-    { href: "/assistant", label: t.nav.assistant },
-  ];
+  const links = currentUser
+    ? [
+        { href: "/", label: t.nav.home },
+        { href: "/dashboard", label: t.nav.dashboard },
+        { href: "/fall-detection", label: t.nav.fall },
+        { href: "/emergency", label: t.nav.emergency },
+        { href: "/medicine", label: t.nav.medicine },
+        { href: "/helpers", label: t.nav.helpers },
+        { href: "/assistant", label: t.nav.assistant },
+        { href: "/register", label: t.nav.register },
+      ]
+    : [
+        { href: "/", label: t.nav.home },
+        { href: "/register", label: t.nav.register },
+        { href: "/login", label: t.nav.login },
+      ];
 
   const isActive = (href) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
+
+  const handleLogout = () => {
+    logout();
+    setMenuOpen(false);
+    router.push("/login");
+  };
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
@@ -80,8 +93,32 @@ export default function Navbar() {
           })}
         </nav>
 
-        {/* Right Controls: EN | JP Toggle + Mobile Menu */}
+        {/* Right Controls: User Badge / Logout + EN|JP Toggle + Mobile Menu */}
         <div className="flex shrink-0 items-center gap-2">
+          {currentUser ? (
+            <div className="hidden items-center gap-2 sm:flex">
+              <span className="max-w-[160px] truncate rounded-xl bg-brand-blueSoft px-3 py-1.5 text-xs font-bold text-brand-blue">
+                {t.auth.roles[currentUser.role]}: {currentUser.name}
+              </span>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-brand-redSoft hover:text-brand-red"
+              >
+                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                {t.nav.logout}
+              </button>
+            </div>
+          ) : (
+            <Link
+              href="/login"
+              className="hidden items-center gap-1.5 rounded-xl bg-brand-blue px-3.5 py-2 text-sm font-bold text-white hover:bg-brand-blueDark sm:inline-flex xl:hidden"
+            >
+              <LogIn className="h-4 w-4" aria-hidden="true" />
+              {t.nav.login}
+            </Link>
+          )}
+
           <div
             role="group"
             aria-label="Language toggle"
@@ -132,6 +169,11 @@ export default function Navbar() {
           className="border-t border-slate-200 bg-white px-4 pb-4 pt-2 xl:hidden"
         >
           <div className="flex flex-col gap-1.5">
+            {currentUser && (
+              <div className="mb-1 rounded-xl bg-brand-blueSoft px-4 py-2 text-base font-bold text-brand-blue">
+                {t.auth.roles[currentUser.role]}: {currentUser.name}
+              </div>
+            )}
             {links.map((item) => {
               const active = isActive(item.href);
               const isEmergency = item.href === "/emergency";
@@ -154,6 +196,15 @@ export default function Navbar() {
                 </Link>
               );
             })}
+            {currentUser && (
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="mt-1 rounded-xl border-2 border-red-200 bg-brand-redSoft px-4 py-3 text-left text-xl font-bold text-brand-red"
+              >
+                {t.nav.logout}
+              </button>
+            )}
           </div>
         </nav>
       )}
