@@ -21,7 +21,7 @@ It brings together health monitoring, fall detection with a 10-second cancel cou
 2. **Fall Detection with 10 sec Countdown (`/fall-detection`)** — Full-screen red alert with cancel option; automatically alerts family and hospital if unanswered.
 3. **Emergency SOS & Contacts (`/emergency`)** — One-tap red SOS button (no countdown, shows "Help is on the way"), Call links for Son, Daughter, and Nearest Hospital, plus a live Time + Alert + To Whom log.
 4. **Medicine Reminder & Daily Routine (`/medicine`)** — Morning, Afternoon, and Night tracking that automatically marks overdue unconfirmed doses as **Missed** in red, plus 5 daily routine checkboxes.
-5. **Helper Booking System (`/helpers`)** — Browse, search, and filter 18 household helpers across Cleaning, Grocery, Laundry, Personal Care, Companionship, and Other, book with date/time, and manage **My Bookings**.
+5. **Helper Booking System & Maharashtra Map (`/helpers`)** — Browse, search, and filter 18 household helpers across Maharashtra, India (prices in **INR `₹`**), book with date/time, view where the helper is coming from on an interactive **Maharashtra OpenStreetMap** with distance/ETA and Google Maps route directions, and manage **My Bookings**.
 6. **AI Medical Assistant (`/assistant`)** — Health Q&A chatbot in easy language, Medicine Identification preview (Paracetamol sample info), Prescription Analyzer upload preview, and Custom Medicine Reminders.
 7. **Python Modules (`MediVision-main/`)** — Included HTML/CSS/JS, Flask (`app.py`), and Streamlit CNN+OCR (`app2.py`) modules.
 

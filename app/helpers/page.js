@@ -1,8 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { Search, Star, MapPin, CalendarCheck, CheckCircle2, Trash2, Users } from "lucide-react";
+import {
+  Search,
+  Star,
+  MapPin,
+  CalendarCheck,
+  CheckCircle2,
+  Trash2,
+  Users,
+  Navigation,
+} from "lucide-react";
 import { useApp } from "@/components/AppProvider";
+import MaharashtraMap from "@/components/MaharashtraMap";
 import { HELPER_CATEGORIES, HELPERS_DIRECTORY } from "@/data/data";
 
 export default function HelpersPage() {
@@ -12,6 +22,8 @@ export default function HelpersPage() {
   const [selectedDate, setSelectedDate] = useState("");
   const [selectedTime, setSelectedTime] = useState("10:00");
   const [bookedNotice, setBookedNotice] = useState("");
+  const [selectedMapHelper, setSelectedMapHelper] = useState(HELPERS_DIRECTORY[0]);
+  const [homeCityId, setHomeCityId] = useState("pune");
 
   const filteredHelpers = HELPERS_DIRECTORY.filter((helper) => {
     const matchesCategory =
@@ -23,22 +35,41 @@ export default function HelpersPage() {
       helper.name.ja.toLowerCase().includes(q) ||
       helper.area.en.toLowerCase().includes(q) ||
       helper.area.ja.toLowerCase().includes(q) ||
+      helper.city.toLowerCase().includes(q) ||
       helper.service.toLowerCase().includes(q);
     return matchesCategory && matchesQuery;
   });
 
+  const scrollToMap = () => {
+    const el = document.getElementById("maharashtra-map");
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   const handleBook = (helper) => {
     const dateValue = selectedDate || new Date().toISOString().slice(0, 10);
-    addBooking({
+    const newBooking = {
       helperName: helper.name,
       service: helper.service,
+      city: helper.city,
       area: helper.area,
+      lat: helper.lat,
+      lng: helper.lng,
       rate: helper.rate,
       date: dateValue,
       time: selectedTime || "10:00",
-    });
-    setBookedNotice(`${t.helpers.bookedMsg} ${helper.name[lang]} (${dateValue} ${selectedTime})`);
-    window.setTimeout(() => setBookedNotice(""), 4500);
+    };
+    addBooking(newBooking);
+    setSelectedMapHelper(helper);
+    setBookedNotice(
+      `${t.helpers.bookedMsg} ${helper.name[lang]} — ${helper.area[lang]} (${dateValue} ${selectedTime}, ${helper.rate})`
+    );
+    window.setTimeout(() => setBookedNotice(""), 5500);
+    scrollToMap();
+  };
+
+  const handleViewOnMap = (helper) => {
+    setSelectedMapHelper(helper);
+    scrollToMap();
   };
 
   const getCategoryLabel = (serviceId) => {
@@ -53,6 +84,9 @@ export default function HelpersPage() {
           {t.helpers.title}
         </h1>
         <p className="mt-1 text-xl text-slate-600">{t.helpers.subtitle}</p>
+        <p className="mt-2 inline-block rounded-full bg-brand-greenSoft px-4 py-1 text-base font-bold text-brand-greenDark">
+          {t.helpers.currencyNote}
+        </p>
       </div>
 
       {/* Confirmation Notice */}
@@ -65,6 +99,17 @@ export default function HelpersPage() {
           <span>{bookedNotice}</span>
         </div>
       )}
+
+      {/* Maharashtra, India Helper Location Map */}
+      <MaharashtraMap
+        selectedHelper={selectedMapHelper}
+        bookings={bookings}
+        homeCityId={homeCityId}
+        onHomeCityChange={setHomeCityId}
+        onSelectBookingHelper={(bk) => setSelectedMapHelper(bk)}
+        lang={lang}
+        t={t}
+      />
 
       {/* Search + Preferred Date / Time */}
       <section className="grid gap-4 rounded-3xl border-2 border-slate-200 bg-white p-6 shadow-sm md:grid-cols-12">
@@ -155,22 +200,34 @@ export default function HelpersPage() {
                   {getCategoryLabel(helper.service)}
                 </p>
                 <p className="mt-1 flex items-center gap-1.5 text-base text-slate-600">
-                  <MapPin className="h-4 w-4" aria-hidden="true" />
-                  {helper.area[lang]}
-                  {helper.experience && ` · ${helper.experience[lang]}`}
+                  <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>
+                    {helper.area[lang]}
+                    {helper.experience && ` · ${helper.experience[lang]}`}
+                  </span>
                 </p>
-                <p className="mt-3 text-xl font-extrabold text-slate-900">
+                <p className="mt-3 text-2xl font-extrabold text-brand-greenDark">
                   {helper.rate}
                 </p>
               </div>
 
-              <button
-                type="button"
-                onClick={() => handleBook(helper)}
-                className="mt-5 w-full rounded-2xl bg-brand-blue px-6 py-3.5 text-xl font-bold text-white transition-colors hover:bg-brand-blueDark"
-              >
-                {t.helpers.bookBtn}
-              </button>
+              <div className="mt-5 grid grid-cols-1 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => handleBook(helper)}
+                  className="w-full rounded-2xl bg-brand-blue px-6 py-3.5 text-xl font-bold text-white transition-colors hover:bg-brand-blueDark"
+                >
+                  {t.helpers.bookBtn}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleViewOnMap(helper)}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-slate-200 bg-white px-5 py-2.5 text-base font-bold text-slate-700 hover:bg-slate-50"
+                >
+                  <Navigation className="h-4 w-4 text-brand-blue" aria-hidden="true" />
+                  {t.helpers.viewMapBtn}
+                </button>
+              </div>
             </div>
           ))}
         </section>
@@ -201,17 +258,30 @@ export default function HelpersPage() {
                     {bk.helperName[lang]} — {getCategoryLabel(bk.service)}
                   </p>
                   <p className="mt-1 text-base font-medium text-slate-700">
-                    {bk.date} · {bk.time} · {bk.area[lang]} · {bk.rate}
+                    {bk.date} · {bk.time} · {bk.area[lang]} ·{" "}
+                    <strong className="text-brand-greenDark">{bk.rate}</strong>
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => cancelBooking(bk.id)}
-                  className="inline-flex items-center gap-2 rounded-xl border-2 border-red-200 bg-white px-4 py-2.5 text-base font-bold text-brand-red hover:bg-brand-redSoft"
-                >
-                  <Trash2 className="h-4 w-4" aria-hidden="true" />
-                  {t.helpers.cancelBtn}
-                </button>
+                <div className="flex flex-wrap gap-2">
+                  {typeof bk.lat === "number" && typeof bk.lng === "number" && (
+                    <button
+                      type="button"
+                      onClick={() => handleViewOnMap(bk)}
+                      className="inline-flex items-center gap-2 rounded-xl border-2 border-brand-blue bg-white px-4 py-2.5 text-base font-bold text-brand-blue hover:bg-brand-blueSoft"
+                    >
+                      <MapPin className="h-4 w-4" aria-hidden="true" />
+                      {t.helpers.trackBtn}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => cancelBooking(bk.id)}
+                    className="inline-flex items-center gap-2 rounded-xl border-2 border-red-200 bg-white px-4 py-2.5 text-base font-bold text-brand-red hover:bg-brand-redSoft"
+                  >
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    {t.helpers.cancelBtn}
+                  </button>
+                </div>
               </div>
             ))}
           </div>
