@@ -1,0 +1,212 @@
+"use client";
+
+import { createContext, useContext, useEffect, useState, useCallback } from "react";
+import {
+  DEMO_VITALS_SNAPSHOTS,
+  INITIAL_ALERT_LOG,
+  INITIAL_MEDICINES,
+  INITIAL_ROUTINE,
+  TRANSLATIONS,
+} from "@/data/data";
+
+const AppContext = createContext(null);
+
+function formatCurrentTime() {
+  try {
+    return new Date().toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    });
+  } catch {
+    return "Now";
+  }
+}
+
+function getEffectiveMedicineStatus(med, currentMinutes) {
+  if (med.status === "taken") return "taken";
+  if (med.status === "missed") return "missed";
+  if (currentMinutes === null) return "pending";
+  const scheduledMinutes = med.hour * 60 + med.minute;
+  return currentMinutes >= scheduledMinutes ? "missed" : "pending";
+}
+
+export function AppProvider({ children }) {
+  const [lang, setLang] = useState("en");
+  const [snapshotIndex, setSnapshotIndex] = useState(0);
+  const [demoUpdatedAt, setDemoUpdatedAt] = useState("");
+  const [fallStatus, setFallStatus] = useState("safe"); // "safe" | "detected"
+  const [sosActive, setSosActive] = useState(false);
+  const [alertLog, setAlertLog] = useState(INITIAL_ALERT_LOG);
+  const [medicines, setMedicines] = useState(INITIAL_MEDICINES);
+  const [routine, setRoutine] = useState(INITIAL_ROUTINE);
+  const [currentMinutes, setCurrentMinutes] = useState(null);
+  const [hydrated, setHydrated] = useState(false);
+
+  // Hydrate persisted language & demo state from localStorage safely
+  useEffect(() => {
+    try {
+      const savedLang = window.localStorage.getItem("eldercare-lang");
+      if (savedLang === "en" || savedLang === "ja") {
+        setLang(savedLang);
+      }
+      const savedState = window.localStorage.getItem("eldercare-state");
+      if (savedState) {
+        const parsed = JSON.parse(savedState);
+        if (typeof parsed.snapshotIndex === "number") setSnapshotIndex(parsed.snapshotIndex);
+        if (parsed.fallStatus === "safe" || parsed.fallStatus === "detected") {
+          setFallStatus(parsed.fallStatus);
+        }
+        if (typeof parsed.sosActive === "boolean") setSosActive(parsed.sosActive);
+        if (Array.isArray(parsed.alertLog)) setAlertLog(parsed.alertLog);
+        if (Array.isArray(parsed.medicines)) setMedicines(parsed.medicines);
+        if (Array.isArray(parsed.routine)) setRoutine(parsed.routine);
+      }
+    } catch {
+      // Ignore storage errors in restricted browsing modes
+    }
+
+    const updateClock = () => {
+      const now = new Date();
+      setCurrentMinutes(now.getHours() * 60 + now.getMinutes());
+    };
+    updateClock();
+    const timer = window.setInterval(updateClock, 30000);
+    setHydrated(true);
+
+    return () => window.clearInterval(timer);
+  }, []);
+
+  // Update <html lang> when language toggles
+  useEffect(() => {
+    if (!hydrated) return;
+    document.documentElement.lang = lang;
+    try {
+      window.localStorage.setItem("eldercare-lang", lang);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [lang, hydrated]);
+
+  // Persist demo state across page navigation
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      window.localStorage.setItem(
+        "eldercare-state",
+        JSON.stringify({
+          snapshotIndex,
+          fallStatus,
+          sosActive,
+          alertLog,
+          medicines,
+          routine,
+        })
+      );
+    } catch {
+      // Ignore storage errors
+    }
+  }, [snapshotIndex, fallStatus, sosActive, alertLog, medicines, routine, hydrated]);
+
+  const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
+  const vitals = DEMO_VITALS_SNAPSHOTS[snapshotIndex] || DEMO_VITALS_SNAPSHOTS[0];
+
+  const loadNextDemoData = useCallback(() => {
+    setSnapshotIndex((prev) => (prev + 1) % DEMO_VITALS_SNAPSHOTS.length);
+    setDemoUpdatedAt(formatCurrentTime());
+  }, []);
+
+  const addAlertLog = useCallback((entry) => {
+    const newEntry = {
+      id: `alert-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      time: formatCurrentTime(),
+      type: entry.type || "fall",
+      alert: entry.alert,
+      toWhom: entry.toWhom,
+    };
+    setAlertLog((prev) => [newEntry, ...prev]);
+  }, []);
+
+  const triggerFallAlertSent = useCallback(() => {
+    setFallStatus("detected");
+    addAlertLog({
+      type: "fall",
+      alert: {
+        en: TRANSLATIONS.en.emergency.fallLogMessage,
+        ja: TRANSLATIONS.ja.emergency.fallLogMessage,
+      },
+      toWhom: {
+        en: TRANSLATIONS.en.emergency.fallRecipients,
+        ja: TRANSLATIONS.ja.emergency.fallRecipients,
+      },
+    });
+  }, [addAlertLog]);
+
+  const triggerSOSAlert = useCallback(() => {
+    setSosActive(true);
+    setFallStatus("detected");
+    addAlertLog({
+      type: "sos",
+      alert: {
+        en: TRANSLATIONS.en.emergency.sosLogMessage,
+        ja: TRANSLATIONS.ja.emergency.sosLogMessage,
+      },
+      toWhom: {
+        en: TRANSLATIONS.en.emergency.sosRecipients,
+        ja: TRANSLATIONS.ja.emergency.sosRecipients,
+      },
+    });
+  }, [addAlertLog]);
+
+  const resetToSafe = useCallback(() => {
+    setFallStatus("safe");
+    setSosActive(false);
+  }, []);
+
+  const setMedicineStatus = useCallback((id, status) => {
+    setMedicines((prev) =>
+      prev.map((med) => (med.id === id ? { ...med, status } : med))
+    );
+  }, []);
+
+  const toggleRoutineItem = useCallback((id) => {
+    setRoutine((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, done: !item.done } : item))
+    );
+  }, []);
+
+  const medicinesWithEffectiveStatus = medicines.map((med) => ({
+    ...med,
+    effectiveStatus: getEffectiveMedicineStatus(med, currentMinutes),
+  }));
+
+  const value = {
+    lang,
+    setLang,
+    t,
+    vitals,
+    demoUpdatedAt,
+    loadNextDemoData,
+    fallStatus,
+    setFallStatus,
+    sosActive,
+    alertLog,
+    triggerFallAlertSent,
+    triggerSOSAlert,
+    resetToSafe,
+    medicines: medicinesWithEffectiveStatus,
+    setMedicineStatus,
+    routine,
+    toggleRoutineItem,
+  };
+
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+}
+
+export function useApp() {
+  const ctx = useContext(AppContext);
+  if (!ctx) {
+    throw new Error("useApp must be used inside AppProvider");
+  }
+  return ctx;
+}

@@ -1,167 +1,81 @@
-🧓 ElderCare Hub – Smart Eldercare Assistance Platform
-📌 Overview of project
+# ElderCare Hub
 
-ElderCare Hub is a web-based assistance platform designed to support elderly individuals in managing their daily activities independently. The system provides a simple and accessible interface that enables senior citizens to book household helpers, receive basic medical guidance through an AI chatbot, and set reminders for important tasks.
+**Live Demo:** [https://eldercare-hub.vercel.app](https://eldercare-hub.vercel.app) _(Update this URL after Vercel deployment)_  
+**Repository:** [https://github.com/shwetadraut01-web/eldercare-hub](https://github.com/shwetadraut01-web/eldercare-hub)
 
-The platform focuses on usability, accessibility, and simplicity, ensuring that elderly users with limited technical knowledge can interact with the system comfortably.
+---
 
-By integrating service assistance and health guidance into a single platform, ElderCare Hub helps improve the quality of life and independence of senior citizens.
+## Problem
 
-🎯 Project Objectives
+Elderly people living alone can fall and lose consciousness without anyone noticing.  
+When help arrives late, preventable injuries become life-threatening emergencies.
 
-Improve digital accessibility for elderly users with simple UI and large readable text.
+## Solution
 
-Provide basic medical guidance through an AI chatbot in easy language.
+ElderCare Hub is a clean, Japan-ready, bilingual (`EN | JP`) safety web app designed with large `18px+` text and `20px+` buttons for seniors.  
+It monitors daily health vitals with demo data, detects simulated falls with a 10-second cancel countdown, and provides an instant one-tap SOS button.  
+Families stay reassured with medication reminders, daily routine checklists, emergency contact dialing, and a live alert log—with no login or backend required.
 
-Enable seniors to book helpers for daily household tasks such as cooking, cleaning, and laundry.
+## Features
 
-Create a scalable and modular system architecture that can support future features like emergency alerts and doctor consultations.
+1. **Fall Detection with 10 sec Countdown** — Full-screen red alert with cancel option; automatically alerts family and hospital if unanswered.
+2. **SOS Button** — One-tap red emergency button with no countdown that immediately shows "Help is on the way" and logs the alert.
+3. **Medicine Reminder** — Morning, Afternoon, and Night tracking that automatically marks unconfirmed overdue doses as **Missed** in red, plus 5 daily routine checkboxes.
+4. **Health Dashboard with Demo Data** — Profile card for Demo - Sato Hanako (Age 78, Home) with Heart Rate, Blood Pressure, Steps, Sleep, Fall Status, Medicine Status, and **Try with Demo Data**.
+5. **Emergency Contacts + Alert Log** — One-tap Call links for Son, Daughter, and Nearest Hospital paired with a live Time + Alert + To Whom log.
 
-🚀 Key Features
-1️⃣ Helper Booking System
+## How It Works
 
-The platform allows elderly users to find and schedule reliable helpers for household services.
+In the real product, the phone or smartwatch accelerometer continuously checks for a fall using these 4 steps:
 
-Features:
+1. **Sudden Drop** — Detects a rapid downward acceleration.
+2. **Tilt >70 Degree** — Confirms body orientation tilted beyond 70 degrees.
+3. **No Movement 10 Sec** — Verifies no recovery motion for 10 seconds.
+4. **Alert Sent** — Starts a 10-second cancel countdown; if not cancelled, sends an emergency alert to Family + Nearest Hospital and records it in the Alert Log.
 
-Browse helpers by service type (cleaning, cooking, laundry)
+For this web demo, the **Simulate Fall** button runs the exact same alert and countdown flow (implemented in `data/data.js` and `components/FallAlert.js`).
 
-View helper profiles with details
+## How To Run
 
-Book helpers easily
+```bash
+npm install
+npm run dev
+```
 
-Real-time booking updates
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-This helps seniors manage daily tasks without depending completely on family members.
+To create a production build:
 
-2️⃣ AI Medical Chatbot
+```bash
+npm run build
+npm start
+```
 
-The system includes an AI-powered chatbot that helps users understand basic health-related information.
+## Tech Stack
 
-Features:
+- **Next.js** (App Router)
+- **React**
+- **Tailwind CSS**
+- **JavaScript** (No TypeScript, No backend, No MongoDB, No login)
+- **Vercel** (Deployment-ready)
 
-Answers common health-related questions
+## Patent
 
-Uses simple and clear language suitable for seniors
+**Patent Published - ElderCare Fall Detection System**
 
-Provides safe medical guidance
+*(Add the official patent publication link and research paper link inside `data/data.js` under `PROJECT_LINKS`.)*
 
-Encourages consultation with healthcare professionals when needed
+## Screenshots
 
-3️⃣ Reminder & Notification System
+### Home Page
+![ElderCare Hub Home Page](./screenshots/home.png)
 
-This module helps elderly users remember important daily tasks.
+### Health Dashboard
+![ElderCare Hub Dashboard](./screenshots/dashboard.png)
 
-Features:
+### Fall Detection Alert
+![ElderCare Hub Fall Detection](./screenshots/fall.png)
 
-Medication reminders
+## Author
 
-Activity reminders
-
-Scheduled notifications
-
-This improves routine management and reduces the chances of missing important tasks.
-
-4️⃣ Elderly Friendly User Interface
-
-The interface is designed specifically for elderly users.
-
-Features:
-
-Large readable fonts
-
-High contrast design
-
-Simple navigation
-
-Minimal steps to perform actions
-
-These features make the platform easy to use for users with limited technical experience.
-
-🏗️ System Architecture
-
-The system consists of the following layers:
-
-Frontend Layer
-
-Provides the user interface for elderly users.
-
-Backend Layer
-
-Handles application logic and user requests using Flask.
-
-Database Layer
-
-Stores user data, helper details, and booking information using Firebase.
-
-AI Processing Layer
-
-Handles chatbot responses and medical query processing.
-
-🛠️ Technologies Used
-Frontend
-
-HTML
-
-CSS
-
-JavaScript
-
-Bootstrap
-
-Backend
-
-Python Flask
-
-Database
-
-Firebase
-
-AI Module
-
-AI Chatbot
-
-📷 Project Screenshots
-
-(Add your project screenshots here)
-
-Examples:
-
-Homepage
-
-Login Page
-
-Helper Booking Page
-
-User Dashboard
-
-🔮 Future Scope
-
-The system can be enhanced with additional features such as:
-
-Emergency alert system
-
-Doctor consultation services
-
-Smartwatch integration for health monitoring
-
-AI-based personalized service recommendations
-
-Multilingual support for regional languages
-
-👩‍💻 Authors
-
-Shreya Raut
-
-Shweta Raut
-
-Mrunali Kulkarni
-
-Atharva Jadhao
-
-Department of Computer Engineering
-Vishwakarma Institute of Technology, Pune
-
-📜 License
-
-This project is developed for academic and research purposes.
+**Shweta Draut**

@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #ffffff;
+    color: #0f172a;
+    font-size: 18px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
+  }
+}
+
+/* Soft calm pulse for emergency alert screen */
+@keyframes emergencyPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 22px rgba(220, 38, 38, 0);
+  }
+}
+
+.emergency-pulse {
+  animation: emergencyPulse 1.6s ease-in-out infinite;
+}
+
+/* Accessible focus ring */
+:focus-visible {
+  outline: 3px solid #2563EB;
+  outline-offset: 2px;
+}

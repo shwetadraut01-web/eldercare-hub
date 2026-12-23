@@ -1,0 +1,524 @@
+// ============================================================
+// ElderCare Hub - Demo Data, Fall Logic & EN/JP Translations
+// Pure JavaScript, no backend, no database, no login.
+// ============================================================
+
+export const PROJECT_LINKS = {
+  repoUrl: "https://github.com/shwetadraut01-web/eldercare-hub",
+  // Replace these with your published URLs anytime:
+  liveDemoUrl: "https://eldercare-hub.vercel.app",
+  videoUrl: "",
+  patentUrl: "",
+  paperUrl: "",
+};
+
+// Demo Elderly Profile & Vitals Snapshots (cycled by "Try with Demo Data")
+export const ELDERLY_PROFILE = {
+  name: {
+    en: "Demo - Sato Hanako",
+    ja: "デモ - 佐藤 花子（さとう はなこ）",
+  },
+  age: 78,
+  location: {
+    en: "Home",
+    ja: "自宅（東京）",
+  },
+  avatar: "/sato-hanako.jpg",
+};
+
+export const DEMO_VITALS_SNAPSHOTS = [
+  {
+    id: "morning",
+    label: { en: "Morning Check (08:30)", ja: "朝の計測（08:30）" },
+    heartRate: 72,
+    bloodPressure: "118 / 76",
+    steps: 1450,
+    sleep: "7.5",
+  },
+  {
+    id: "afternoon",
+    label: { en: "Afternoon Walk (14:15)", ja: "午後の散歩後（14:15）" },
+    heartRate: 78,
+    bloodPressure: "124 / 78",
+    steps: 4280,
+    sleep: "7.5",
+  },
+  {
+    id: "evening",
+    label: { en: "Evening Rest (19:45)", ja: "夜の安静時（19:45）" },
+    heartRate: 68,
+    bloodPressure: "116 / 74",
+    steps: 5640,
+    sleep: "8.0",
+  },
+];
+
+// Emergency Contacts (Demo Japanese Family & Hospital)
+export const EMERGENCY_CONTACTS = [
+  {
+    id: "son",
+    role: { en: "Son", ja: "長男" },
+    name: { en: "Kenji Sato", ja: "佐藤 健二" },
+    phone: "+81-90-0000-0101",
+    relation: { en: "Primary Family Contact", ja: "第一緊急連絡先（家族）" },
+  },
+  {
+    id: "daughter",
+    role: { en: "Daughter", ja: "長女" },
+    name: { en: "Yumi Takahashi", ja: "高橋 由美" },
+    phone: "+81-90-0000-0102",
+    relation: { en: "Secondary Family Contact", ja: "第二緊急連絡先（家族）" },
+  },
+  {
+    id: "hospital",
+    role: { en: "Nearest Hospital", ja: "最寄りの病院" },
+    name: { en: "Tokyo Senior Care Hospital", ja: "東京シニアケア病院" },
+    phone: "+81-3-0000-0119",
+    relation: { en: "24/7 Emergency Department", ja: "24時間救急対応" },
+  },
+];
+
+// Initial Demo Alert Log
+export const INITIAL_ALERT_LOG = [
+  {
+    id: "init-1",
+    time: "08:05 AM",
+    type: "medicine",
+    alert: {
+      en: "Morning medicine taken on time",
+      ja: "朝のお薬を時間通りに服用しました",
+    },
+    toWhom: {
+      en: "Family Dashboard",
+      ja: "ご家族ダッシュボード",
+    },
+  },
+  {
+    id: "init-2",
+    time: "Yesterday, 07:42 PM",
+    type: "safe",
+    alert: {
+      en: "Daily safety check completed (No fall detected)",
+      ja: "本日の安全確認完了（転倒検知なし）",
+    },
+    toWhom: {
+      en: "Son, Daughter",
+      ja: "長男・長女",
+    },
+  },
+];
+
+// Medicine Schedule (3 times daily; auto-shows Missed in RED if overdue and not taken)
+export const INITIAL_MEDICINES = [
+  {
+    id: "morning",
+    slot: { en: "Morning", ja: "朝" },
+    timeLabel: "08:00",
+    hour: 8,
+    minute: 0,
+    medicineName: {
+      en: "Blood Pressure Tablet",
+      ja: "血圧のお薬（降圧剤）",
+    },
+    dosage: { en: "1 tablet after breakfast", ja: "朝食後 1錠" },
+    status: "pending", // "pending" | "taken" | "missed"
+  },
+  {
+    id: "afternoon",
+    slot: { en: "Afternoon", ja: "昼" },
+    timeLabel: "13:00",
+    hour: 13,
+    minute: 0,
+    medicineName: {
+      en: "Vitamin D Supplement",
+      ja: "ビタミンD サプリメント",
+    },
+    dosage: { en: "1 capsule after lunch", ja: "昼食後 1粒" },
+    status: "pending",
+  },
+  {
+    id: "night",
+    slot: { en: "Night", ja: "夜" },
+    timeLabel: "20:00",
+    hour: 20,
+    minute: 0,
+    medicineName: {
+      en: "Calcium & Evening Care",
+      ja: "カルシウム・夜のお薬",
+    },
+    dosage: { en: "1 tablet after dinner", ja: "夕食後 1錠" },
+    status: "pending",
+  },
+];
+
+// Daily Routine Checkboxes (Only the 5 requested items)
+export const INITIAL_ROUTINE = [
+  { id: "wake", label: { en: "Wake up", ja: "起床" }, time: "06:30", done: true },
+  { id: "breakfast", label: { en: "Breakfast", ja: "朝食" }, time: "07:30", done: true },
+  { id: "walk", label: { en: "Walk", ja: "お散歩" }, time: "10:00", done: false },
+  { id: "medicine", label: { en: "Medicine", ja: "お薬" }, time: "08:00 / 13:00 / 20:00", done: false },
+  { id: "sleep", label: { en: "Sleep", ja: "就寝" }, time: "21:30", done: false },
+];
+
+// ============================================================
+// Real-World Fall Detection Logic (Accelerometer Algorithm)
+// In production, this runs on phone / smartwatch accelerometer.
+// Fall = Sudden Drop + Tilt > 70° + No Movement for 10 sec
+// ============================================================
+export function detectFallFromAccelerometer({
+  suddenDropDetected,
+  tiltAngleDegrees,
+  noMovementSeconds,
+}) {
+  const isFreeFall = Boolean(suddenDropDetected);
+  const isTilted = tiltAngleDegrees > 70;
+  const isImmobile = noMovementSeconds >= 10;
+
+  if (isFreeFall && isTilted && isImmobile) {
+    return {
+      fallDetected: true,
+      countdownSeconds: 10,
+      reason: "Sudden Drop + Tilt > 70 deg + No Movement 10 sec",
+    };
+  }
+
+  return {
+    fallDetected: false,
+    countdownSeconds: 0,
+    reason: "Normal movement",
+  };
+}
+
+export const FALL_DETECTION_CODE_SNIPPET = `// Real product reads phone / smartwatch accelerometer data
+// Fall = Sudden Drop + Tilt > 70° + No Movement for 10 sec
+
+function detectFall({ suddenDropDetected, tiltAngleDegrees, noMovementSeconds }) {
+  const isSuddenDrop = suddenDropDetected === true;
+  const isSevereTilt = tiltAngleDegrees > 70;
+  const isNoMovement = noMovementSeconds >= 10;
+
+  if (isSuddenDrop && isSevereTilt && isNoMovement) {
+    // 1. Turn screen RED & start 10-second cancel countdown
+    // 2. If user taps "I'm Okay - Cancel" -> Back to Safe
+    // 3. If no response in 10 sec -> Alert Family + Hospital
+    return { fallDetected: true, countdownSeconds: 10 };
+  }
+
+  return { fallDetected: false, status: "Safe" };
+}`;
+
+// ============================================================
+// Complete Bilingual UI Strings (EN | JP)
+// ============================================================
+export const TRANSLATIONS = {
+  en: {
+    brand: "ElderCare Hub",
+    brandTagline: "Japan-Ready Eldercare Safety",
+    nav: {
+      home: "Home",
+      dashboard: "Dashboard",
+      fall: "Fall Detection",
+      emergency: "Emergency",
+      medicine: "Medicine",
+    },
+    footer: {
+      text: "ElderCare Hub — Demo Mode with sample data only. No login or backend required.",
+      patentNote: "Patent Published: ElderCare Fall Detection System",
+      author: "Author: Shweta Draut",
+    },
+    home: {
+      badge: "Made for Japan's Ageing Society",
+      title: "ElderCare Hub - Safety for Elderly, Peace for Family.",
+      subtitle:
+        "A calm, easy-to-read fall detection, SOS alert, medicine reminder, and health monitoring hub designed for seniors and their families.",
+      btnDashboard: "Live Dashboard",
+      btnSimulateFall: "Simulate Fall",
+      btnWatchVideo: "Watch Video",
+      stats: [
+        { value: "<5 sec", label: "Fall Detected" },
+        { value: "<10 sec", label: "Family Alert" },
+        { value: "24x7", label: "Monitoring" },
+      ],
+      japanTitle: "Made for Japan's Ageing Society",
+      japanStat: "29%",
+      japanStatLabel: "of Japan's population is aged 65 and above",
+      japanDesc:
+        "With one of the world's largest senior populations, many older adults in Japan live independently. ElderCare Hub combines bilingual EN / JP support, large 18px+ text, 20px+ buttons, and instant fall alerts so families stay reassured every day.",
+      researchTitle: "Patent & Research Paper",
+      researchSubtitle: "Backed by published innovation in accessible fall detection.",
+      patentTitle: "Patent Published",
+      patentDesc: "ElderCare Fall Detection System — Sudden drop, tilt angle, and inactivity detection workflow.",
+      patentBtn: "View Patent Details",
+      paperTitle: "Research Paper",
+      paperDesc: "Technical study on non-intrusive elderly fall detection and fast family notification design.",
+      paperBtn: "View Paper Details",
+      videoModalTitle: "ElderCare Hub — Demo Walkthrough",
+      videoModalDesc:
+        "Preview how our 4-step fall detection and instant SOS flow protects seniors living alone.",
+      videoNotLinked:
+        "Demo video link can be added in data/data.js (PROJECT_LINKS.videoUrl). Here is the exact 4-step flow demonstrated in the live app:",
+      openExternal: "Open Link",
+      close: "Close",
+      patentModalTitle: "Patent Published — ElderCare Fall Detection System",
+      patentModalBody:
+        "This system detects potential falls by combining three smartphone or smartwatch accelerometer signals: (1) Sudden Drop, (2) Tilt greater than 70 degrees, and (3) No Movement for 10 seconds. It triggers a 10-second cancel countdown before notifying family and the nearest hospital. Add the official publication URL in data/data.js (PROJECT_LINKS.patentUrl).",
+      paperModalTitle: "Research Paper — ElderCare Hub",
+      paperModalBody:
+        "Our research focuses on simple, elderly-friendly UX paired with rapid fall response and low false-alarm rates for ageing societies such as Japan. Add the official paper URL in data/data.js (PROJECT_LINKS.paperUrl).",
+    },
+    dashboard: {
+      title: "Live Health Dashboard",
+      subtitle: "Simple daily overview for Sato Hanako and family members.",
+      btnTryDemo: "Try with Demo Data",
+      demoUpdated: "Sample vitals updated:",
+      ageLabel: "Age",
+      years: "years",
+      locationLabel: "Location",
+      demoBadge: "Demo Data Only",
+      fallStatusTitle: "Fall Status",
+      safe: "Safe",
+      safeDesc: "No fall detected. Normal activity.",
+      fallDetected: "Fall Detected",
+      fallDetectedDesc: "Emergency alert triggered. Check Fall Detection or Emergency page.",
+      medicineStatusTitle: "Medicine Status",
+      takenCount: "Taken",
+      missedCount: "Missed",
+      pendingCount: "Pending",
+      manageMedicine: "Open Medicine Page",
+      openFallPage: "Simulate Fall",
+      heartRate: "Heart Rate",
+      heartRateUnit: "bpm",
+      heartRateNote: "Normal resting range",
+      bloodPressure: "Blood Pressure",
+      bloodPressureUnit: "mmHg",
+      bloodPressureNote: "Healthy reading",
+      steps: "Steps Today",
+      stepsUnit: "steps",
+      stepsNote: "Daily goal: 5,000",
+      sleep: "Sleep",
+      sleepUnit: "hours",
+      sleepNote: "Restful night",
+    },
+    fall: {
+      title: "Fall Detection",
+      subtitle: "Test the 10-second fall alert safety flow safely with demo simulation.",
+      statusSafe: "Status: Safe",
+      statusSafeDesc: "Monitoring active (Demo mode). No fall currently detected.",
+      statusAlertSent: "Alert Sent to Family & Hospital",
+      statusAlertSentDesc: "Countdown finished with no cancellation. The alert has been added to the Emergency Alert Log.",
+      statusCancelled: "Back to Safe — No Alert Sent",
+      statusCancelledDesc: "You confirmed you are okay within 10 seconds. No emergency message was sent.",
+      btnSimulate: "Simulate Fall",
+      btnReset: "Back to Safe",
+      overlayTitle: "FALL DETECTED",
+      overlaySubtitle: "Sending alert to Family & Nearest Hospital in:",
+      secondsLeft: "seconds",
+      btnCancel: "I'm Okay - Cancel",
+      howTitle: "How It Works",
+      howSubtitle:
+        "In the real product, a phone or smartwatch accelerometer continuously checks these 4 steps. For this demo, the Simulate Fall button runs the exact same flow.",
+      steps: [
+        { num: "1", title: "Sudden Drop", desc: "Accelerometer detects a rapid downward drop." },
+        { num: "2", title: "Tilt >70 Degree", desc: "Device orientation changes beyond 70 degrees." },
+        { num: "3", title: "No Movement 10 Sec", desc: "No recovery motion is detected for 10 seconds." },
+        { num: "4", title: "Alert Sent", desc: "Family and nearest hospital are notified instantly." },
+      ],
+      codeTitle: "Fall Detection Logic (JavaScript)",
+      codeSubtitle: "Real accelerometer threshold condition used with the demo flow:",
+      viewAlertLog: "View Alert Log",
+    },
+    emergency: {
+      title: "Emergency SOS & Contacts",
+      subtitle: "Press the big red SOS button for an immediate alert with no countdown.",
+      sosLabel: "SOS",
+      sosHelper: "Tap for immediate help — No countdown",
+      helpBannerTitle: "Help is on the way",
+      helpBannerDesc:
+        "Emergency alert has been sent immediately to your Son, Daughter, and Nearest Hospital and saved to the Alert Log.",
+      resetSafeBtn: "Mark Safe / Clear Banner",
+      contactsTitle: "Emergency Contacts",
+      callBtn: "Call",
+      demoPhoneNote: "Demo phone numbers are used for safety preview.",
+      logTitle: "Alert Log",
+      logEmpty: "No alerts recorded yet.",
+      colTime: "Time",
+      colAlert: "Alert",
+      colToWhom: "To Whom",
+      sosLogMessage: "SOS Button Pressed — Immediate Emergency Alert",
+      sosRecipients: "Son, Daughter, Nearest Hospital",
+      fallLogMessage: "Fall Detected — No cancel in 10 seconds",
+      fallRecipients: "Family + Nearest Hospital",
+    },
+    medicine: {
+      title: "Medicine & Daily Routine",
+      subtitle: "Track morning, afternoon, and night medicines and daily healthy habits.",
+      medSectionTitle: "Medicine Schedule",
+      medRuleNote:
+        "If a medicine is not marked Taken before its scheduled time passes, it automatically shows Missed in red.",
+      taken: "Taken",
+      missed: "Missed",
+      pending: "Pending",
+      btnMarkTaken: "Taken",
+      btnMarkMissed: "Missed",
+      routineSectionTitle: "Daily Routine",
+      routineSubtitle: "Tap each checkbox as you complete your daily routine.",
+      completedLabel: "completed",
+      scheduledAt: "Scheduled",
+    },
+  },
+  ja: {
+    brand: "ElderCare Hub",
+    brandTagline: "日本向け高齢者見守りサポート",
+    nav: {
+      home: "ホーム",
+      dashboard: "ダッシュボード",
+      fall: "転倒検知",
+      emergency: "緊急SOS",
+      medicine: "お薬・日課",
+    },
+    footer: {
+      text: "ElderCare Hub — デモデータのみを使用しています。ログインやサーバー接続は不要です。",
+      patentNote: "特許公開済：ElderCare 転倒検知システム",
+      author: "制作者：Shweta Draut",
+    },
+    home: {
+      badge: "日本の高齢化社会のために設計",
+      title: "ElderCare Hub - 高齢者の安全と、ご家族の安心を。",
+      subtitle:
+        "大きな文字と分かりやすい操作で、転倒検知・緊急SOS・お薬リマインダー・健康見守りをひとつにまとめた高齢者向けハブです。",
+      btnDashboard: "ライブダッシュボード",
+      btnSimulateFall: "転倒シミュレーション",
+      btnWatchVideo: "紹介動画を見る",
+      stats: [
+        { value: "5秒未満", label: "転倒を検知" },
+        { value: "10秒未満", label: "ご家族へ通知" },
+        { value: "24時間", label: "見守り対応" },
+      ],
+      japanTitle: "日本の高齢化社会のために設計",
+      japanStat: "29%",
+      japanStatLabel: "日本の人口に占める65歳以上の割合",
+      japanDesc:
+        "超高齢社会である日本では、多くのお年寄りがお一人で暮らしています。ElderCare Hubは日英バイリンガル対応、18px以上の大きな文字、20px以上の押しやすいボタン、迅速な転倒通知で毎日の安心を支えます。",
+      researchTitle: "特許・研究論文",
+      researchSubtitle: "誰もが使いやすい転倒検知技術として公開されています。",
+      patentTitle: "特許公開済",
+      patentDesc: "ElderCare 転倒検知システム（急な落下・70度以上の傾き・10秒間の無動作検知）。",
+      patentBtn: "特許の詳細を見る",
+      paperTitle: "研究論文",
+      paperDesc: "高齢者向け非侵襲的な転倒検知と迅速なご家族通知システムに関する研究。",
+      paperBtn: "論文の詳細を見る",
+      videoModalTitle: "ElderCare Hub — デモ紹介",
+      videoModalDesc:
+        "4ステップの転倒検知と即時SOS通知が、一人暮らしの高齢者をどのように守るか確認できます。",
+      videoNotLinked:
+        "紹介動画のURLは data/data.js（PROJECT_LINKS.videoUrl）に設定できます。以下が本アプリで体験できる4ステップです。",
+      openExternal: "リンクを開く",
+      close: "閉じる",
+      patentModalTitle: "特許公開済 — ElderCare 転倒検知システム",
+      patentModalBody:
+        "スマートフォンやスマートウォッチの加速度センサーから、(1)急な落下、(2)70度以上の傾き、(3)10秒間の無動作の3条件を組み合わせて転倒を判定し、10秒間のキャンセル確認後にご家族と最寄りの病院へ通知します。公式URLは data/data.js（PROJECT_LINKS.patentUrl）に設定できます。",
+      paperModalTitle: "研究論文 — ElderCare Hub",
+      paperModalBody:
+        "日本の高齢化社会を見据え、誤報を抑えながら迅速に通知できる高齢者フレンドリーな設計をまとめた研究です。公式URLは data/data.js（PROJECT_LINKS.paperUrl）に設定できます。",
+    },
+    dashboard: {
+      title: "健康ダッシュボード",
+      subtitle: "佐藤 花子さんの毎日の健康状態と安全状況をひと目で確認できます。",
+      btnTryDemo: "デモデータで試す",
+      demoUpdated: "サンプルデータを更新：",
+      ageLabel: "年齢",
+      years: "歳",
+      locationLabel: "場所",
+      demoBadge: "デモデータ",
+      fallStatusTitle: "転倒ステータス",
+      safe: "安全",
+      safeDesc: "転倒は検知されていません。通常通りお過ごしです。",
+      fallDetected: "転倒を検知",
+      fallDetectedDesc: "緊急通知が送信されました。転倒検知または緊急SOSページをご確認ください。",
+      medicineStatusTitle: "お薬の状況",
+      takenCount: "服用済",
+      missedCount: "飲み忘れ",
+      pendingCount: "予定",
+      manageMedicine: "お薬ページを開く",
+      openFallPage: "転倒をテスト",
+      heartRate: "心拍数",
+      heartRateUnit: "回/分",
+      heartRateNote: "正常な安静時範囲",
+      bloodPressure: "血圧",
+      bloodPressureUnit: "mmHg",
+      bloodPressureNote: "安定した数値です",
+      steps: "本日の歩数",
+      stepsUnit: "歩",
+      stepsNote: "目標：5,000歩",
+      sleep: "睡眠時間",
+      sleepUnit: "時間",
+      sleepNote: "ぐっすり眠れています",
+    },
+    fall: {
+      title: "転倒検知",
+      subtitle: "10秒カウントダウン付きの転倒アラートを安全に体験できます。",
+      statusSafe: "ステータス：安全",
+      statusSafeDesc: "見守り中（デモモード）。現在、転倒は検知されていません。",
+      statusAlertSent: "ご家族と病院へ通知しました",
+      statusAlertSentDesc: "10秒以内にキャンセルされなかったため、緊急通知をアラート履歴に記録しました。",
+      statusCancelled: "安全状態に戻りました（通知なし）",
+      statusCancelledDesc: "10秒以内に「大丈夫です」が押されたため、緊急通知は送信されませんでした。",
+      btnSimulate: "転倒シミュレーション",
+      btnReset: "安全状態に戻す",
+      overlayTitle: "転倒を検知しました",
+      overlaySubtitle: "ご家族と最寄りの病院へ自動通知するまで：",
+      secondsLeft: "秒",
+      btnCancel: "大丈夫です - キャンセル",
+      howTitle: "仕組み（4ステップ）",
+      howSubtitle:
+        "実際の製品ではスマートフォン／スマートウォッチの加速度センサーが以下の4ステップを判定します。デモでは同じ流れをボタンで体験できます。",
+      steps: [
+        { num: "1", title: "急な落下", desc: "加速度センサーが急激な落下を検知します。" },
+        { num: "2", title: "70度以上の傾き", desc: "体の傾きが70度を超えたことを判定します。" },
+        { num: "3", title: "10秒間の無動作", desc: "10秒間、起き上がる動きがないか確認します。" },
+        { num: "4", title: "アラート送信", desc: "ご家族と最寄りの病院へすぐに通知します。" },
+      ],
+      codeTitle: "転倒検知ロジック（JavaScript）",
+      codeSubtitle: "加速度センサーの判定条件とデモ動作のコード：",
+      viewAlertLog: "アラート履歴を見る",
+    },
+    emergency: {
+      title: "緊急SOS・連絡先",
+      subtitle: "緊急時は赤いSOSボタンを押すと、カウントダウンなしで即座に通知します。",
+      sosLabel: "SOS",
+      sosHelper: "押すとすぐに通知（カウントダウンなし）",
+      helpBannerTitle: "助けが向かっています",
+      helpBannerDesc:
+        "長男・長女・最寄りの病院へ緊急アラートを即時送信し、アラート履歴に記録しました。",
+      resetSafeBtn: "安全を確認／表示を閉じる",
+      contactsTitle: "緊急連絡先",
+      callBtn: "電話する",
+      demoPhoneNote: "※デモ用の電話番号を表示しています。",
+      logTitle: "アラート履歴",
+      logEmpty: "まだアラート履歴はありません。",
+      colTime: "時刻",
+      colAlert: "通知内容",
+      colToWhom: "通知先",
+      sosLogMessage: "SOSボタンが押されました（即時緊急アラート）",
+      sosRecipients: "長男・長女・最寄りの病院",
+      fallLogMessage: "転倒を検知（10秒間キャンセルなし）",
+      fallRecipients: "ご家族・最寄りの病院",
+    },
+    medicine: {
+      title: "お薬・毎日の日課",
+      subtitle: "朝・昼・夜のお薬の記録と、毎日の健康習慣をチェックできます。",
+      medSectionTitle: "お薬スケジュール",
+      medRuleNote:
+        "予定時刻を過ぎても「服用済」が押されていない場合、自動的に赤色で「飲み忘れ」と表示されます。",
+      taken: "服用済",
+      missed: "飲み忘れ",
+      pending: "予定",
+      btnMarkTaken: "服用済",
+      btnMarkMissed: "飲み忘れ",
+      routineSectionTitle: "毎日の日課",
+      routineSubtitle: "終わった項目にチェックを入れてください。",
+      completedLabel: "件完了",
+      scheduledAt: "予定時刻",
+    },
+  },
+};
