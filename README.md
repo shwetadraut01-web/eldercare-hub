@@ -2,6 +2,8 @@
 
 **Accessible Senior Safety, Health Monitoring & Multi-Patient Care Platform**
 
+**Live Website:** [https://eldercare-orpin.vercel.app](https://eldercare-orpin.vercel.app)
+
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-eldercare--orpin.vercel.app-2563EB?style=flat-square)](https://eldercare-orpin.vercel.app)
 [![Next.js](https://img.shields.io/badge/Next.js-15-000000?style=flat-square&logo=next.js)](https://nextjs.org)
 [![React](https://img.shields.io/badge/React-19-2563EB?style=flat-square&logo=react)](https://react.dev)
@@ -222,11 +224,6 @@ Without these variables, the app honestly reports that server delivery is unconf
 
 ---
 
-## Authors
+## Patent
 
-- **Shreya Raut**
-- **Shweta Raut**
-- **Mrunali Kulkarni**
-- **Atharva Jadhao**
-
-Department of Computer Engineering, Vishwakarma Institute of Technology, Pune
+**Patent Document:** [View Patent on Google Drive](https://drive.google.com/file/d/1ZmpQ6PKyuTDTsQwbV9iQl6tm2XGdOK6P/view?usp=sharing)
