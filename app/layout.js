@@ -6,7 +6,7 @@ import Footer from "@/components/Footer";
 export const metadata = {
   title: "ElderCare Hub - Safety for Elderly, Peace for Family",
   description:
-    "Japan-ready, bilingual EN/JP eldercare safety hub featuring fall detection, SOS alert, medicine reminders, and a simple health dashboard.",
+    "Accessible, multilingual (EN/JP) eldercare safety platform featuring fall detection, SOS alert, medicine reminders, and a simple health dashboard for families worldwide.",
 };
 
 export default function RootLayout({ children }) {

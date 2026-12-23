@@ -149,25 +149,25 @@ export default function HomePage() {
         })}
       </section>
 
-      {/* Made for Japan's Ageing Society Section */}
+      {/* Global Ageing Communities Section */}
       <section className="rounded-3xl border-2 border-blue-100 bg-white p-8 shadow-sm sm:p-10">
         <div className="grid items-center gap-8 md:grid-cols-12">
           <div className="md:col-span-4">
             <div className="rounded-3xl bg-brand-blueSoft p-8 text-center">
-              <p className="text-6xl font-black tracking-tight text-brand-blue sm:text-7xl">
-                {t.home.japanStat}
+              <p className="text-5xl font-black tracking-tight text-brand-blue sm:text-6xl">
+                {t.home.globalStat}
               </p>
               <p className="mt-3 text-lg font-bold text-slate-800">
-                {t.home.japanStatLabel}
+                {t.home.globalStatLabel}
               </p>
             </div>
           </div>
           <div className="space-y-4 md:col-span-8">
             <h2 className="text-3xl font-extrabold text-slate-900">
-              {t.home.japanTitle}
+              {t.home.globalTitle}
             </h2>
             <p className="text-xl leading-relaxed text-slate-600">
-              {t.home.japanDesc}
+              {t.home.globalDesc}
             </p>
           </div>
         </div>

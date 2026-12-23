@@ -21,7 +21,7 @@ export const ELDERLY_PROFILE = {
   age: 78,
   location: {
     en: "Home",
-    ja: "自宅（東京）",
+    ja: "自宅",
   },
   avatar: "/sato-hanako.jpg",
 };
@@ -53,27 +53,27 @@ export const DEMO_VITALS_SNAPSHOTS = [
   },
 ];
 
-// Emergency Contacts (Demo Japanese Family & Hospital)
+// Emergency Contacts (Demo Family & Hospital — country-neutral placeholders)
 export const EMERGENCY_CONTACTS = [
   {
     id: "son",
     role: { en: "Son", ja: "長男" },
     name: { en: "Kenji Sato", ja: "佐藤 健二" },
-    phone: "+81-90-0000-0101",
+    phone: "+00-000-000-0101",
     relation: { en: "Primary Family Contact", ja: "第一緊急連絡先（家族）" },
   },
   {
     id: "daughter",
     role: { en: "Daughter", ja: "長女" },
     name: { en: "Yumi Takahashi", ja: "高橋 由美" },
-    phone: "+81-90-0000-0102",
+    phone: "+00-000-000-0102",
     relation: { en: "Secondary Family Contact", ja: "第二緊急連絡先（家族）" },
   },
   {
     id: "hospital",
     role: { en: "Nearest Hospital", ja: "最寄りの病院" },
-    name: { en: "Tokyo Senior Care Hospital", ja: "東京シニアケア病院" },
-    phone: "+81-3-0000-0119",
+    name: { en: "Central Senior Care Hospital", ja: "中央シニアケア病院" },
+    phone: "+00-000-000-0119",
     relation: { en: "24/7 Emergency Department", ja: "24時間救急対応" },
   },
 ];
@@ -213,7 +213,7 @@ function detectFall({ suddenDropDetected, tiltAngleDegrees, noMovementSeconds })
 export const TRANSLATIONS = {
   en: {
     brand: "ElderCare Hub",
-    brandTagline: "Japan-Ready Eldercare Safety",
+    brandTagline: "Global Senior Safety Platform",
     nav: {
       home: "Home",
       dashboard: "Dashboard",
@@ -227,10 +227,10 @@ export const TRANSLATIONS = {
       author: "Author: Shweta Draut",
     },
     home: {
-      badge: "Made for Japan's Ageing Society",
+      badge: "Built for Seniors & Families Worldwide",
       title: "ElderCare Hub - Safety for Elderly, Peace for Family.",
       subtitle:
-        "A calm, easy-to-read fall detection, SOS alert, medicine reminder, and health monitoring hub designed for seniors and their families.",
+        "A calm, easy-to-read fall detection, SOS alert, medicine reminder, and health monitoring hub designed for seniors and families everywhere.",
       btnDashboard: "Live Dashboard",
       btnSimulateFall: "Simulate Fall",
       btnWatchVideo: "Watch Video",
@@ -239,11 +239,11 @@ export const TRANSLATIONS = {
         { value: "<10 sec", label: "Family Alert" },
         { value: "24x7", label: "Monitoring" },
       ],
-      japanTitle: "Made for Japan's Ageing Society",
-      japanStat: "29%",
-      japanStatLabel: "of Japan's population is aged 65 and above",
-      japanDesc:
-        "With one of the world's largest senior populations, many older adults in Japan live independently. ElderCare Hub combines bilingual EN / JP support, large 18px+ text, 20px+ buttons, and instant fall alerts so families stay reassured every day.",
+      globalTitle: "Built for Ageing Communities Worldwide",
+      globalStat: "1 in 6",
+      globalStatLabel: "people globally will be aged 60 or older by 2030 (WHO)",
+      globalDesc:
+        "Independent senior living is growing in every region—by 2050, more than 2.1 billion people worldwide will be aged 60 and over. ElderCare Hub combines multilingual support (EN / JP), large 18px+ text, 20px+ buttons, and instant fall alerts so families anywhere can stay reassured every day.",
       researchTitle: "Patent & Research Paper",
       researchSubtitle: "Backed by published innovation in accessible fall detection.",
       patentTitle: "Patent Published",
@@ -264,7 +264,7 @@ export const TRANSLATIONS = {
         "This system detects potential falls by combining three smartphone or smartwatch accelerometer signals: (1) Sudden Drop, (2) Tilt greater than 70 degrees, and (3) No Movement for 10 seconds. It triggers a 10-second cancel countdown before notifying family and the nearest hospital. Add the official publication URL in data/data.js (PROJECT_LINKS.patentUrl).",
       paperModalTitle: "Research Paper — ElderCare Hub",
       paperModalBody:
-        "Our research focuses on simple, elderly-friendly UX paired with rapid fall response and low false-alarm rates for ageing societies such as Japan. Add the official paper URL in data/data.js (PROJECT_LINKS.paperUrl).",
+        "Our research focuses on simple, elderly-friendly UX paired with rapid fall response and low false-alarm rates for ageing communities around the world. Add the official paper URL in data/data.js (PROJECT_LINKS.paperUrl).",
     },
     dashboard: {
       title: "Live Health Dashboard",
@@ -368,7 +368,7 @@ export const TRANSLATIONS = {
   },
   ja: {
     brand: "ElderCare Hub",
-    brandTagline: "日本向け高齢者見守りサポート",
+    brandTagline: "高齢者安全・見守りプラットフォーム",
     nav: {
       home: "ホーム",
       dashboard: "ダッシュボード",
@@ -382,10 +382,10 @@ export const TRANSLATIONS = {
       author: "制作者：Shweta Draut",
     },
     home: {
-      badge: "日本の高齢化社会のために設計",
+      badge: "世界中の高齢者とご家族のために設計",
       title: "ElderCare Hub - 高齢者の安全と、ご家族の安心を。",
       subtitle:
-        "大きな文字と分かりやすい操作で、転倒検知・緊急SOS・お薬リマインダー・健康見守りをひとつにまとめた高齢者向けハブです。",
+        "大きな文字と分かりやすい操作で、転倒検知・緊急SOS・お薬リマインダー・健康見守りをひとつにまとめた高齢者向けプラットフォームです。",
       btnDashboard: "ライブダッシュボード",
       btnSimulateFall: "転倒シミュレーション",
       btnWatchVideo: "紹介動画を見る",
@@ -394,11 +394,11 @@ export const TRANSLATIONS = {
         { value: "10秒未満", label: "ご家族へ通知" },
         { value: "24時間", label: "見守り対応" },
       ],
-      japanTitle: "日本の高齢化社会のために設計",
-      japanStat: "29%",
-      japanStatLabel: "日本の人口に占める65歳以上の割合",
-      japanDesc:
-        "超高齢社会である日本では、多くのお年寄りがお一人で暮らしています。ElderCare Hubは日英バイリンガル対応、18px以上の大きな文字、20px以上の押しやすいボタン、迅速な転倒通知で毎日の安心を支えます。",
+      globalTitle: "世界の高齢化社会のために設計",
+      globalStat: "6人に1人",
+      globalStatLabel: "2030年に世界の60歳以上の割合が到達見込み（WHO）",
+      globalDesc:
+        "高齢者の自立した暮らしは世界中のすべての国・地域で広がっており、2050年には60歳以上が21億人に達すると予測されています。ElderCare Hubは多言語対応（EN / JP）、18px以上の大きな文字、20px以上の押しやすいボタン、迅速な転倒通知で毎日の安心を支えます。",
       researchTitle: "特許・研究論文",
       researchSubtitle: "誰もが使いやすい転倒検知技術として公開されています。",
       patentTitle: "特許公開済",
@@ -419,7 +419,7 @@ export const TRANSLATIONS = {
         "スマートフォンやスマートウォッチの加速度センサーから、(1)急な落下、(2)70度以上の傾き、(3)10秒間の無動作の3条件を組み合わせて転倒を判定し、10秒間のキャンセル確認後にご家族と最寄りの病院へ通知します。公式URLは data/data.js（PROJECT_LINKS.patentUrl）に設定できます。",
       paperModalTitle: "研究論文 — ElderCare Hub",
       paperModalBody:
-        "日本の高齢化社会を見据え、誤報を抑えながら迅速に通知できる高齢者フレンドリーな設計をまとめた研究です。公式URLは data/data.js（PROJECT_LINKS.paperUrl）に設定できます。",
+        "世界中の高齢化社会を見据え、誤報を抑えながら迅速に通知できる高齢者フレンドリーな設計をまとめた研究です。公式URLは data/data.js（PROJECT_LINKS.paperUrl）に設定できます。",
     },
     dashboard: {
       title: "健康ダッシュボード",

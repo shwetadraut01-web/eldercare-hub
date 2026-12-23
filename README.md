@@ -12,7 +12,7 @@ When help arrives late, preventable injuries become life-threatening emergencies
 
 ## Solution
 
-ElderCare Hub is a clean, Japan-ready, bilingual (`EN | JP`) safety web app designed with large `18px+` text and `20px+` buttons for seniors.  
+ElderCare Hub is a clean, globally accessible, multilingual (`EN | JP`) senior safety web app designed with large `18px+` text and `20px+` buttons for older adults and families everywhere.  
 It monitors daily health vitals with demo data, detects simulated falls with a 10-second cancel countdown, and provides an instant one-tap SOS button.  
 Families stay reassured with medication reminders, daily routine checklists, emergency contact dialing, and a live alert log—with no login or backend required.
 
