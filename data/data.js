@@ -6,7 +6,7 @@
 export const PROJECT_LINKS = {
   repoUrl: "https://github.com/shwetadraut01-web/eldercare-hub",
   // Replace these with your published URLs anytime:
-  liveDemoUrl: "https://eldercare-hub.vercel.app",
+  liveDemoUrl: "https://eldercare-orpin.vercel.app",
   videoUrl: "",
   patentUrl: "",
   paperUrl: "",
