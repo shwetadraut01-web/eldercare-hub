@@ -22,6 +22,10 @@ import {
 
 const AppContext = createContext(null);
 
+function clone(obj) {
+  return JSON.parse(JSON.stringify(obj));
+}
+
 function formatCurrentTime() {
   return formatReadableDateTime(new Date());
 }
@@ -39,30 +43,39 @@ function getContactDisplayName(contact, lang) {
   return contact?.name?.[lang] || contact?.name?.en || "Contact";
 }
 
+function buildDefaultDemoPatient() {
+  return {
+    id: "patient-demo-1",
+    isDemo: true,
+    name: clone(ELDERLY_PROFILE.name),
+    age: ELDERLY_PROFILE.age,
+    gender: "Female",
+    location: clone(ELDERLY_PROFILE.location),
+    bloodGroup: ELDERLY_PROFILE.bloodGroup || "O+",
+    medicalNotes: ELDERLY_PROFILE.medicalNotes || "",
+    avatar: ELDERLY_PROFILE.avatar,
+    snapshotIndex: 0,
+    demoUpdatedAt: "",
+    fallStatus: "safe",
+    sosActive: false,
+    contacts: clone(EMERGENCY_CONTACTS),
+    medicines: clone(INITIAL_MEDICINES),
+    routine: clone(INITIAL_ROUTINE),
+    alertLog: clone(INITIAL_ALERT_LOG),
+  };
+}
+
 export function AppProvider({ children }) {
   const [lang, setLang] = useState("en");
-  const [snapshotIndex, setSnapshotIndex] = useState(0);
-  const [demoUpdatedAt, setDemoUpdatedAt] = useState("");
-  const [patientProfile, setPatientProfile] = useState({
-    name: ELDERLY_PROFILE.name,
-    age: ELDERLY_PROFILE.age,
-    location: ELDERLY_PROFILE.location,
-    bloodGroup: ELDERLY_PROFILE.bloodGroup,
-    medicalNotes: ELDERLY_PROFILE.medicalNotes,
-    avatar: ELDERLY_PROFILE.avatar,
-  });
-  const [contacts, setContacts] = useState(EMERGENCY_CONTACTS);
+  const [patients, setPatients] = useState([buildDefaultDemoPatient()]);
+  const [activePatientId, setActivePatientId] = useState("patient-demo-1");
+
   const [selectedScenarioId, setSelectedScenarioId] = useState("general");
   const [locationCoords, setLocationCoords] = useState(null);
-  const [gpsStatus, setGpsStatus] = useState("idle"); // "idle" | "loading" | "ready" | "denied" | "unavailable"
+  const [gpsStatus, setGpsStatus] = useState("idle");
   const [autoAlertStatus, setAutoAlertStatus] = useState(null);
   const [alarmPlaying, setAlarmPlaying] = useState(false);
 
-  const [fallStatus, setFallStatus] = useState("safe"); // "safe" | "detected"
-  const [sosActive, setSosActive] = useState(false);
-  const [alertLog, setAlertLog] = useState(INITIAL_ALERT_LOG);
-  const [medicines, setMedicines] = useState(INITIAL_MEDICINES);
-  const [routine, setRoutine] = useState(INITIAL_ROUTINE);
   const [bookings, setBookings] = useState([]);
   const [customReminders, setCustomReminders] = useState([]);
   const [currentMinutes, setCurrentMinutes] = useState(null);
@@ -71,35 +84,34 @@ export function AppProvider({ children }) {
   const [sosDuplicateWarning, setSosDuplicateWarning] = useState(false);
   const [hydrated, setHydrated] = useState(false);
 
-  // Hydrate persisted language & user state from localStorage safely
+  // Hydrate persisted language & multi-patient state
   useEffect(() => {
     try {
       const savedLang = window.localStorage.getItem("eldercare-lang");
       if (savedLang === "en" || savedLang === "ja") {
         setLang(savedLang);
       }
-      const savedState = window.localStorage.getItem("eldercare-state");
-      if (savedState) {
-        const parsed = JSON.parse(savedState);
-        if (typeof parsed.snapshotIndex === "number") setSnapshotIndex(parsed.snapshotIndex);
-        if (parsed.patientProfile && typeof parsed.patientProfile === "object") {
-          setPatientProfile((prev) => ({ ...prev, ...parsed.patientProfile }));
+      const savedV2 = window.localStorage.getItem("eldercare-v2-state");
+      if (savedV2) {
+        const parsed = JSON.parse(savedV2);
+        if (Array.isArray(parsed.patients) && parsed.patients.length > 0) {
+          setPatients(parsed.patients);
+          if (
+            parsed.activePatientId &&
+            parsed.patients.some((p) => p.id === parsed.activePatientId)
+          ) {
+            setActivePatientId(parsed.activePatientId);
+          } else {
+            setActivePatientId(parsed.patients[0].id);
+          }
         }
-        if (Array.isArray(parsed.contacts) && parsed.contacts.length > 0) {
-          setContacts(parsed.contacts);
-        }
-        if (parsed.fallStatus === "safe" || parsed.fallStatus === "detected") {
-          setFallStatus(parsed.fallStatus);
-        }
-        if (typeof parsed.sosActive === "boolean") setSosActive(parsed.sosActive);
-        if (Array.isArray(parsed.alertLog)) setAlertLog(parsed.alertLog);
-        if (Array.isArray(parsed.medicines)) setMedicines(parsed.medicines);
-        if (Array.isArray(parsed.routine)) setRoutine(parsed.routine);
         if (Array.isArray(parsed.bookings)) setBookings(parsed.bookings);
-        if (Array.isArray(parsed.customReminders)) setCustomReminders(parsed.customReminders);
+        if (Array.isArray(parsed.customReminders)) {
+          setCustomReminders(parsed.customReminders);
+        }
       }
     } catch {
-      // Ignore storage errors in restricted browsing modes
+      // Ignore storage errors
     }
 
     const updateClock = () => {
@@ -133,16 +145,10 @@ export function AppProvider({ children }) {
     if (!hydrated) return;
     try {
       window.localStorage.setItem(
-        "eldercare-state",
+        "eldercare-v2-state",
         JSON.stringify({
-          snapshotIndex,
-          patientProfile,
-          contacts,
-          fallStatus,
-          sosActive,
-          alertLog,
-          medicines,
-          routine,
+          patients,
+          activePatientId,
           bookings,
           customReminders,
         })
@@ -150,57 +156,166 @@ export function AppProvider({ children }) {
     } catch {
       // Ignore storage errors
     }
-  }, [
-    snapshotIndex,
-    patientProfile,
-    contacts,
-    fallStatus,
-    sosActive,
-    alertLog,
-    medicines,
-    routine,
-    bookings,
-    customReminders,
-    hydrated,
-  ]);
+  }, [patients, activePatientId, bookings, customReminders, hydrated]);
 
   const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
-  const vitals = DEMO_VITALS_SNAPSHOTS[snapshotIndex] || DEMO_VITALS_SNAPSHOTS[0];
+
+  const activePatient =
+    patients.find((p) => p.id === activePatientId) || patients[0];
+
+  const updateActivePatient = useCallback(
+    (updater) => {
+      setPatients((prev) =>
+        prev.map((p) => {
+          if (p.id !== activePatientId) return p;
+          return typeof updater === "function" ? updater(p) : { ...p, ...updater };
+        })
+      );
+    },
+    [activePatientId]
+  );
+
+  // Register a brand-new patient with mandatory >=3 family members + >=1 family doctor
+  const registerPatient = useCallback(({ profile, familyMembers, doctor }) => {
+    const newId = `patient-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+    const familyContacts = familyMembers.map((m, idx) => ({
+      id: `fam-${Date.now()}-${idx}`,
+      name: { en: m.name, ja: m.name },
+      role: { en: m.relation || "Family", ja: m.relation || "家族" },
+      phone: m.phone,
+      email: m.email || "",
+      relation: { en: "Registered Family Member", ja: "登録済みの家族" },
+      isDoctor: false,
+      isDemo: false,
+    }));
+
+    const doctorContact = {
+      id: `doc-${Date.now()}`,
+      name: { en: doctor.name, ja: doctor.name },
+      role: { en: "Family Doctor", ja: "かかりつけ医" },
+      phone: doctor.phone,
+      email: doctor.email || "",
+      relation: {
+        en: doctor.clinic ? `Clinic: ${doctor.clinic}` : "Monitoring Family Doctor",
+        ja: doctor.clinic ? `病院・医院：${doctor.clinic}` : "担当かかりつけ医",
+      },
+      isDoctor: true,
+      isDemo: false,
+    };
+
+    const newPatient = {
+      id: newId,
+      isDemo: false,
+      name: { en: profile.name, ja: profile.name },
+      age: Number(profile.age),
+      gender: profile.gender || "",
+      location: { en: profile.location, ja: profile.location },
+      bloodGroup: profile.bloodGroup || "",
+      medicalNotes: profile.medicalNotes || "",
+      avatar: "",
+      snapshotIndex: 0,
+      demoUpdatedAt: "",
+      fallStatus: "safe",
+      sosActive: false,
+      contacts: [...familyContacts, doctorContact],
+      medicines: clone(INITIAL_MEDICINES),
+      routine: clone(INITIAL_ROUTINE).map((item) => ({ ...item, done: false })),
+      alertLog: [
+        {
+          id: `reg-${Date.now()}`,
+          time: formatCurrentTime(),
+          type: "safe",
+          alert: {
+            en: `Patient registered with ${familyMembers.length} family members & Dr. ${doctor.name}`,
+            ja: `家族${familyMembers.length}名・担当医（${doctor.name}）とともに登録完了`,
+          },
+          toWhom: {
+            en: [...familyMembers.map((f) => f.name), doctor.name].join(", "),
+            ja: [...familyMembers.map((f) => f.name), doctor.name].join("、"),
+          },
+        },
+      ],
+    };
+
+    setPatients((prev) => [...prev, newPatient]);
+    setActivePatientId(newId);
+    return newId;
+  }, []);
+
+  const removePatient = useCallback(
+    (id) => {
+      setPatients((prev) => {
+        if (prev.length <= 1) return prev; // Keep at least 1 patient profile
+        const next = prev.filter((p) => p.id !== id);
+        if (activePatientId === id) {
+          setActivePatientId(next[0].id);
+        }
+        return next;
+      });
+    },
+    [activePatientId]
+  );
+
+  const vitals =
+    DEMO_VITALS_SNAPSHOTS[activePatient.snapshotIndex || 0] ||
+    DEMO_VITALS_SNAPSHOTS[0];
 
   const loadNextDemoData = useCallback(() => {
-    setSnapshotIndex((prev) => (prev + 1) % DEMO_VITALS_SNAPSHOTS.length);
-    setDemoUpdatedAt(formatCurrentTime());
-  }, []);
-
-  const updatePatientProfile = useCallback((updates) => {
-    setPatientProfile((prev) => ({
-      ...prev,
-      name: { en: updates.name, ja: updates.name },
-      age: Number(updates.age),
-      location: { en: updates.location, ja: updates.location },
-      bloodGroup: updates.bloodGroup || "",
-      medicalNotes: updates.medicalNotes || "",
+    updateActivePatient((p) => ({
+      ...p,
+      snapshotIndex: ((p.snapshotIndex || 0) + 1) % DEMO_VITALS_SNAPSHOTS.length,
+      demoUpdatedAt: formatCurrentTime(),
     }));
-  }, []);
+  }, [updateActivePatient]);
 
-  const addContact = useCallback((contact) => {
-    setContacts((prev) => [
-      {
-        id: `c-${Date.now()}`,
-        name: { en: contact.name, ja: contact.name },
-        role: { en: contact.role || "Family", ja: contact.role || "家族" },
-        phone: contact.phone,
-        email: contact.email || "",
-        relation: { en: "Saved Emergency Contact", ja: "登録済みの緊急連絡先" },
-        isDemo: false,
-      },
-      ...prev,
-    ]);
-  }, []);
+  const updatePatientProfile = useCallback(
+    (updates) => {
+      updateActivePatient((p) => ({
+        ...p,
+        name: { en: updates.name, ja: updates.name },
+        age: Number(updates.age),
+        location: { en: updates.location, ja: updates.location },
+        bloodGroup: updates.bloodGroup || "",
+        medicalNotes: updates.medicalNotes || "",
+      }));
+    },
+    [updateActivePatient]
+  );
 
-  const deleteContact = useCallback((id) => {
-    setContacts((prev) => prev.filter((c) => c.id !== id));
-  }, []);
+  const addContact = useCallback(
+    (contact) => {
+      updateActivePatient((p) => ({
+        ...p,
+        contacts: [
+          {
+            id: `c-${Date.now()}`,
+            name: { en: contact.name, ja: contact.name },
+            role: { en: contact.role || "Family", ja: contact.role || "家族" },
+            phone: contact.phone,
+            email: contact.email || "",
+            relation: {
+              en: contact.role === "Doctor" ? "Monitoring Doctor" : "Saved Emergency Contact",
+              ja: contact.role === "Doctor" ? "担当医師" : "登録済みの緊急連絡先",
+            },
+            isDoctor: contact.role === "Doctor",
+            isDemo: false,
+          },
+          ...p.contacts,
+        ],
+      }));
+    },
+    [updateActivePatient]
+  );
+
+  const deleteContact = useCallback(
+    (id) => {
+      updateActivePatient((p) => ({
+        ...p,
+        contacts: p.contacts.filter((c) => c.id !== id),
+      }));
+    },
+    [updateActivePatient]
+  );
 
   const refreshGpsLocation = useCallback(async () => {
     setGpsStatus("loading");
@@ -219,28 +334,35 @@ export function AppProvider({ children }) {
     setAlarmPlaying(false);
   }, []);
 
-  const addAlertLog = useCallback((entry) => {
-    const newEntry = {
-      id: `alert-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-      time: formatCurrentTime(),
-      type: entry.type || "fall",
-      alert: entry.alert,
-      toWhom: entry.toWhom,
-    };
-    setAlertLog((prev) => [newEntry, ...prev]);
-  }, []);
+  const addAlertLog = useCallback(
+    (entry) => {
+      const newEntry = {
+        id: `alert-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        time: formatCurrentTime(),
+        type: entry.type || "fall",
+        alert: entry.alert,
+        toWhom: entry.toWhom,
+      };
+      updateActivePatient((p) => ({
+        ...p,
+        alertLog: [newEntry, ...(p.alertLog || [])],
+      }));
+    },
+    [updateActivePatient]
+  );
 
   const buildRecipientsLabel = useCallback(
     (targetLang) => {
-      if (contacts.length === 0) {
+      const list = activePatient.contacts || [];
+      if (list.length === 0) {
         return targetLang === "ja" ? "連絡先未登録" : "No contacts saved";
       }
-      return contacts
-        .slice(0, 4)
+      return list
+        .slice(0, 5)
         .map((c) => getContactDisplayName(c, targetLang))
         .join(", ");
     },
-    [contacts]
+    [activePatient.contacts]
   );
 
   const getCurrentEmergencyMessage = useCallback(
@@ -249,7 +371,7 @@ export function AppProvider({ children }) {
         EMERGENCY_SCENARIOS.find((s) => s.id === selectedScenarioId) ||
         EMERGENCY_SCENARIOS[0];
       return buildEmergencyMessage({
-        patient: patientProfile,
+        patient: activePatient,
         scenarioLabel: scenario.label[lang],
         timestamp: formatCurrentTime(),
         locationCoords: coordsOverride || locationCoords,
@@ -257,25 +379,29 @@ export function AppProvider({ children }) {
         lang,
       });
     },
-    [selectedScenarioId, patientProfile, locationCoords, lang]
+    [selectedScenarioId, activePatient, locationCoords, lang]
   );
 
   const sendAutomaticAlertSafe = useCallback(
     async (source, coords) => {
       const message = getCurrentEmergencyMessage(source, coords);
-      const subject = `ElderCare Hub EMERGENCY (${source})`;
+      const pName =
+        typeof activePatient.name === "string"
+          ? activePatient.name
+          : activePatient.name.en;
+      const subject = `ElderCare Hub EMERGENCY (${source}) - ${pName}`;
       const status = await dispatchAutomaticAlert({
-        contacts,
+        contacts: activePatient.contacts || [],
         message,
         subject,
       });
       setAutoAlertStatus(status);
     },
-    [contacts, getCurrentEmergencyMessage]
+    [activePatient.contacts, activePatient.name, getCurrentEmergencyMessage]
   );
 
   const triggerFallAlertSent = useCallback(async () => {
-    setFallStatus("detected");
+    updateActivePatient((p) => ({ ...p, fallStatus: "detected" }));
     startEmergencyAlarm();
     setAlarmPlaying(true);
     addAlertLog({
@@ -291,7 +417,13 @@ export function AppProvider({ children }) {
     });
     const coords = await refreshGpsLocation();
     await sendAutomaticAlertSafe("FALL DETECTED", coords);
-  }, [addAlertLog, buildRecipientsLabel, refreshGpsLocation, sendAutomaticAlertSafe]);
+  }, [
+    updateActivePatient,
+    addAlertLog,
+    buildRecipientsLabel,
+    refreshGpsLocation,
+    sendAutomaticAlertSafe,
+  ]);
 
   const triggerSOSAlert = useCallback(async () => {
     const nowMs = Date.now();
@@ -305,8 +437,7 @@ export function AppProvider({ children }) {
       EMERGENCY_SCENARIOS[0];
     setLastSosTime(nowMs);
     setSosDuplicateWarning(false);
-    setSosActive(true);
-    setFallStatus("detected");
+    updateActivePatient((p) => ({ ...p, sosActive: true, fallStatus: "detected" }));
     startEmergencyAlarm();
     setAlarmPlaying(true);
     addAlertLog({
@@ -323,6 +454,7 @@ export function AppProvider({ children }) {
     const coords = await refreshGpsLocation();
     await sendAutomaticAlertSafe("SOS", coords);
   }, [
+    updateActivePatient,
     addAlertLog,
     buildRecipientsLabel,
     lastSosTime,
@@ -332,30 +464,46 @@ export function AppProvider({ children }) {
   ]);
 
   const resetToSafe = useCallback(() => {
-    setFallStatus("safe");
-    setSosActive(false);
+    updateActivePatient((p) => ({ ...p, fallStatus: "safe", sosActive: false }));
     setSosDuplicateWarning(false);
     setAutoAlertStatus(null);
     stopAlarm();
-  }, [stopAlarm]);
+  }, [updateActivePatient, stopAlarm]);
 
-  const setMedicineStatus = useCallback((id, status) => {
-    const timestamp =
-      status === "taken"
-        ? new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-        : "";
-    setMedicines((prev) =>
-      prev.map((med) =>
-        med.id === id ? { ...med, status, takenAt: timestamp } : med
-      )
-    );
-  }, []);
+  const setFallStatus = useCallback(
+    (status) => {
+      updateActivePatient((p) => ({ ...p, fallStatus: status }));
+    },
+    [updateActivePatient]
+  );
 
-  const toggleRoutineItem = useCallback((id) => {
-    setRoutine((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, done: !item.done } : item))
-    );
-  }, []);
+  const setMedicineStatus = useCallback(
+    (id, status) => {
+      const timestamp =
+        status === "taken"
+          ? new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          : "";
+      updateActivePatient((p) => ({
+        ...p,
+        medicines: (p.medicines || []).map((med) =>
+          med.id === id ? { ...med, status, takenAt: timestamp } : med
+        ),
+      }));
+    },
+    [updateActivePatient]
+  );
+
+  const toggleRoutineItem = useCallback(
+    (id) => {
+      updateActivePatient((p) => ({
+        ...p,
+        routine: (p.routine || []).map((item) =>
+          item.id === id ? { ...item, done: !item.done } : item
+        ),
+      }));
+    },
+    [updateActivePatient]
+  );
 
   const addBooking = useCallback((booking) => {
     setBookings((prev) => [{ id: `bk-${Date.now()}`, ...booking }, ...prev]);
@@ -373,21 +521,36 @@ export function AppProvider({ children }) {
     setCustomReminders((prev) => prev.filter((item) => item.id !== id));
   }, []);
 
-  const medicinesWithEffectiveStatus = medicines.map((med) => ({
-    ...med,
-    effectiveStatus: getEffectiveMedicineStatus(med, currentMinutes),
-  }));
+  const getPatientMedicinesWithStatus = useCallback(
+    (patientObj) =>
+      (patientObj?.medicines || []).map((med) => ({
+        ...med,
+        effectiveStatus: getEffectiveMedicineStatus(med, currentMinutes),
+      })),
+    [currentMinutes]
+  );
+
+  const medicinesWithEffectiveStatus = getPatientMedicinesWithStatus(activePatient);
 
   const value = {
     lang,
     setLang,
     t,
+    // Multi-patient state
+    patients,
+    activePatient,
+    activePatientId,
+    setActivePatientId,
+    registerPatient,
+    removePatient,
+    getPatientMedicinesWithStatus,
+    // Active patient convenience bindings
     vitals,
-    demoUpdatedAt,
+    demoUpdatedAt: activePatient.demoUpdatedAt || "",
     loadNextDemoData,
-    patientProfile,
+    patientProfile: activePatient,
     updatePatientProfile,
-    contacts,
+    contacts: activePatient.contacts || [],
     addContact,
     deleteContact,
     selectedScenarioId,
@@ -399,19 +562,20 @@ export function AppProvider({ children }) {
     alarmPlaying,
     stopAlarm,
     getCurrentEmergencyMessage,
-    fallStatus,
+    fallStatus: activePatient.fallStatus || "safe",
     setFallStatus,
-    sosActive,
+    sosActive: Boolean(activePatient.sosActive),
     sosDuplicateWarning,
     lastCheckedTime,
-    alertLog,
+    alertLog: activePatient.alertLog || [],
     triggerFallAlertSent,
     triggerSOSAlert,
     resetToSafe,
     medicines: medicinesWithEffectiveStatus,
     setMedicineStatus,
-    routine,
+    routine: activePatient.routine || [],
     toggleRoutineItem,
+    // Shared booking & custom reminders
     bookings,
     addBooking,
     cancelBooking,

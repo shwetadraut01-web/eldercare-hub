@@ -2,6 +2,7 @@
 
 import { useApp } from "@/components/AppProvider";
 import FallAlert from "@/components/FallAlert";
+import PatientSwitcher from "@/components/PatientSwitcher";
 
 export default function FallDetectionPage() {
   const { t } = useApp();
@@ -14,6 +15,8 @@ export default function FallDetectionPage() {
         </h1>
         <p className="mt-1 text-xl text-slate-600">{t.fall.subtitle}</p>
       </div>
+
+      <PatientSwitcher />
 
       <FallAlert />
     </div>

@@ -3,6 +3,7 @@
 import { CheckSquare, Square, Clock } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
 import MedicineCard from "@/components/MedicineCard";
+import PatientSwitcher from "@/components/PatientSwitcher";
 
 export default function MedicinePage() {
   const {
@@ -34,6 +35,8 @@ export default function MedicinePage() {
       </div>
 
       {/* Medicine Schedule: Morning / Afternoon / Night */}
+      <PatientSwitcher />
+
       <section className="space-y-5">
         <div>
           <h2 className="text-2xl font-extrabold text-slate-900 sm:text-3xl">

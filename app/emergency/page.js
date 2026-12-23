@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
 import SOSButton from "@/components/SOSButton";
+import PatientSwitcher from "@/components/PatientSwitcher";
 import {
   buildSmsHref,
   buildWhatsAppHref,
@@ -123,6 +124,8 @@ export default function EmergencyPage() {
       </div>
 
       {/* Big RED SOS Button + Scenarios + Honest Status */}
+      <PatientSwitcher />
+
       <SOSButton />
 
       {/* Live GPS Location & Copy Alert Card */}

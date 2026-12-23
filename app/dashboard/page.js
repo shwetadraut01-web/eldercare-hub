@@ -16,6 +16,9 @@ import {
   Pencil,
   CheckCircle2,
   AlertCircle,
+  UserPlus,
+  Users,
+  Stethoscope,
 } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
 import DashboardCard from "@/components/DashboardCard";
@@ -30,6 +33,10 @@ export default function DashboardPage() {
   const {
     lang,
     t,
+    patients,
+    activePatientId,
+    setActivePatientId,
+    getPatientMedicinesWithStatus,
     vitals,
     demoUpdatedAt,
     loadNextDemoData,
@@ -145,7 +152,10 @@ export default function DashboardPage() {
           <h1 className="text-3xl font-extrabold text-slate-900 sm:text-4xl">
             {t.dashboard.title}
           </h1>
-          <p className="mt-1 text-xl text-slate-600">{t.dashboard.subtitle}</p>
+          <p className="mt-1 text-xl text-slate-600">
+            {displayName} · {t.switcher.watchingCount} {patients.length}{" "}
+            {t.switcher.patientsUnit}
+          </p>
         </div>
 
         <button
@@ -168,6 +178,111 @@ export default function DashboardPage() {
         </div>
       )}
 
+      {/* Family Multi-Patient Simultaneous Monitor */}
+      <section className="rounded-3xl border-2 border-blue-100 bg-brand-blueSoft/50 p-5 shadow-sm sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-blue text-white">
+              <Users className="h-6 w-6" aria-hidden="true" />
+            </span>
+            <div>
+              <h2 className="text-xl font-extrabold text-slate-900 sm:text-2xl">
+                {t.switcher.familyMonitorTitle} ({patients.length})
+              </h2>
+              <p className="text-sm font-medium text-slate-600 sm:text-base">
+                {t.switcher.familyMonitorSubtitle}
+              </p>
+            </div>
+          </div>
+
+          <Link
+            href="/register"
+            className="inline-flex items-center gap-2 rounded-2xl bg-brand-green px-5 py-3 text-base font-bold text-white hover:bg-brand-greenDark"
+          >
+            <UserPlus className="h-5 w-5" aria-hidden="true" />
+            {t.switcher.registerAnother}
+          </Link>
+        </div>
+
+        <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {patients.map((p) => {
+            const pName = typeof p.name === "string" ? p.name : p.name[lang];
+            const pLoc = typeof p.location === "string" ? p.location : p.location[lang];
+            const isActive = p.id === activePatientId;
+            const isAlert = p.fallStatus === "detected";
+            const pMeds = getPatientMedicinesWithStatus(p);
+            const pTaken = pMeds.filter((m) => m.effectiveStatus === "taken").length;
+            const pMissed = pMeds.filter((m) => m.effectiveStatus === "missed").length;
+            const famCount = (p.contacts || []).filter((c) => !c.isDoctor).length;
+            const doc = (p.contacts || []).find((c) => c.isDoctor);
+            const docName = doc
+              ? typeof doc.name === "string"
+                ? doc.name
+                : doc.name[lang]
+              : t.switcher.noDoctor;
+
+            return (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => setActivePatientId(p.id)}
+                className={`rounded-2xl border-2 bg-white p-4 text-left transition-all ${
+                  isAlert
+                    ? "border-brand-red ring-2 ring-red-200"
+                    : isActive
+                      ? "border-brand-blue shadow-md"
+                      : "border-slate-200 hover:border-blue-300"
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="text-lg font-extrabold text-slate-900">
+                      {pName}
+                    </p>
+                    <p className="text-sm font-medium text-slate-600">
+                      {p.age} {t.dashboard.years} · {pLoc}
+                    </p>
+                  </div>
+                  <span
+                    className={`shrink-0 rounded-full px-3 py-1 text-xs font-extrabold text-white ${
+                      isAlert ? "bg-brand-red" : "bg-brand-green"
+                    }`}
+                  >
+                    {isAlert ? t.dashboard.fallDetected : t.dashboard.safe}
+                  </span>
+                </div>
+
+                <div className="mt-3 flex flex-wrap gap-2 text-xs font-bold">
+                  <span className="rounded-lg bg-brand-greenSoft px-2.5 py-1 text-brand-greenDark">
+                    {t.dashboard.takenCount}: {pTaken}/{pMeds.length}
+                  </span>
+                  {pMissed > 0 && (
+                    <span className="rounded-lg bg-brand-redSoft px-2.5 py-1 text-brand-red">
+                      {t.dashboard.missedCount}: {pMissed}
+                    </span>
+                  )}
+                  <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-slate-700">
+                    {t.switcher.familyCount}: {famCount}
+                  </span>
+                </div>
+
+                <div className="mt-2.5 flex items-center justify-between gap-2 text-xs font-semibold text-slate-600">
+                  <span className="inline-flex items-center gap-1 truncate">
+                    <Stethoscope className="h-3.5 w-3.5 shrink-0 text-brand-blue" aria-hidden="true" />
+                    {docName}
+                  </span>
+                  {isActive && (
+                    <span className="shrink-0 rounded-md bg-brand-blueSoft px-2 py-0.5 font-bold text-brand-blue">
+                      {t.switcher.activeBadge}
+                    </span>
+                  )}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
       {/* Feedback Banner for Demo Data Snapshot */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-blue-100 bg-brand-blueSoft px-5 py-2.5 text-base font-semibold text-brand-blueDark">
         <span>{vitals.label[lang]}</span>
@@ -182,11 +297,17 @@ export default function DashboardPage() {
       <section className="rounded-3xl border-2 border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         {!editing ? (
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-            <img
-              src={patientProfile.avatar}
-              alt={displayName}
-              className="h-24 w-24 shrink-0 rounded-2xl border-2 border-blue-100 object-cover object-top sm:h-28 sm:w-28"
-            />
+            {patientProfile.avatar ? (
+              <img
+                src={patientProfile.avatar}
+                alt={displayName}
+                className="h-24 w-24 shrink-0 rounded-2xl border-2 border-blue-100 object-cover object-top sm:h-28 sm:w-28"
+              />
+            ) : (
+              <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl border-2 border-blue-100 bg-brand-blueSoft text-4xl font-black text-brand-blue sm:h-28 sm:w-28">
+                {displayName.slice(0, 1).toUpperCase()}
+              </div>
+            )}
             <div className="flex-1 space-y-2">
               <span className="inline-block rounded-full bg-brand-blueSoft px-3.5 py-1 text-sm font-bold text-brand-blue">
                 {t.dashboard.demoBadge}

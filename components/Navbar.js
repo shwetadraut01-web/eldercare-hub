@@ -8,11 +8,14 @@ import { useApp } from "@/components/AppProvider";
 
 export default function Navbar() {
   const pathname = usePathname();
-  const { lang, setLang, t, fallStatus } = useApp();
+  const { lang, setLang, t, patients } = useApp();
   const [menuOpen, setMenuOpen] = useState(false);
+
+  const anyAlert = patients.some((p) => p.fallStatus === "detected");
 
   const links = [
     { href: "/", label: t.nav.home },
+    { href: "/register", label: t.nav.register },
     { href: "/dashboard", label: t.nav.dashboard },
     { href: "/fall-detection", label: t.nav.fall },
     { href: "/emergency", label: t.nav.emergency },
@@ -26,7 +29,7 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
         {/* Brand */}
         <Link
           href="/"
@@ -34,7 +37,7 @@ export default function Navbar() {
         >
           <span
             className={`flex h-11 w-11 items-center justify-center rounded-xl text-white ${
-              fallStatus === "detected" ? "bg-brand-red" : "bg-brand-blue"
+              anyAlert ? "bg-brand-red" : "bg-brand-blue"
             }`}
           >
             <ShieldCheck className="h-6 w-6" aria-hidden="true" />
