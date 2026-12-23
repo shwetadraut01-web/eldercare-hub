@@ -9,13 +9,6 @@
 
 **Patent Document:** [View Patent on Google Drive](https://drive.google.com/file/d/1ZmpQ6PKyuTDTsQwbV9iQl6tm2XGdOK6P/view?usp=sharing)
 
-
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-eldercare--orpin.vercel.app-2563EB?style=flat-square)](https://eldercare-orpin.vercel.app)
-[![Next.js](https://img.shields.io/badge/Next.js-15-000000?style=flat-square&logo=next.js)](https://nextjs.org)
-[![React](https://img.shields.io/badge/React-19-2563EB?style=flat-square&logo=react)](https://react.dev)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-3.4-16A34A?style=flat-square&logo=tailwindcss)](https://tailwindcss.com)
-[![License: Academic](https://img.shields.io/badge/Purpose-Academic%20%26%20Demo-64748B?style=flat-square)](#)
-
 ---
 
 ## Overview
