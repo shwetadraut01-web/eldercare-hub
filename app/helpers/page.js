@@ -157,6 +157,7 @@ export default function HelpersPage() {
                 <p className="mt-1 flex items-center gap-1.5 text-base text-slate-600">
                   <MapPin className="h-4 w-4" aria-hidden="true" />
                   {helper.area[lang]}
+                  {helper.experience && ` · ${helper.experience[lang]}`}
                 </p>
                 <p className="mt-3 text-xl font-extrabold text-slate-900">
                   {helper.rate}

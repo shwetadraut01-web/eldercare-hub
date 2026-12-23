@@ -184,7 +184,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Platform Features Section (Existing + New) */}
+      {/* Platform Features Section */}
       <section className="space-y-6">
         <div>
           <h2 className="text-3xl font-extrabold text-slate-900">
@@ -198,7 +198,7 @@ export default function HomePage() {
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {t.home.featureCards.map((card, idx) => {
             const Icon = CARD_ICONS[idx] || ShieldCheck;
-            const isNew = card.badge === "new";
+            const isBlue = card.tone === "blue";
             return (
               <Link
                 key={card.href}
@@ -206,26 +206,15 @@ export default function HomePage() {
                 className="group flex flex-col justify-between rounded-3xl border-2 border-slate-200 bg-white p-6 shadow-sm transition-colors hover:border-brand-blue"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`flex h-12 w-12 items-center justify-center rounded-xl ${
-                        isNew
-                          ? "bg-brand-blueSoft text-brand-blue"
-                          : "bg-brand-greenSoft text-brand-green"
-                      }`}
-                    >
-                      <Icon className="h-6 w-6" aria-hidden="true" />
-                    </span>
-                    <span
-                      className={`rounded-full px-3 py-1 text-sm font-bold ${
-                        isNew
-                          ? "bg-brand-blueSoft text-brand-blue"
-                          : "bg-brand-greenSoft text-brand-greenDark"
-                      }`}
-                    >
-                      {isNew ? t.home.newBadge : t.home.existingBadge}
-                    </span>
-                  </div>
+                  <span
+                    className={`flex h-12 w-12 items-center justify-center rounded-xl ${
+                      isBlue
+                        ? "bg-brand-blueSoft text-brand-blue"
+                        : "bg-brand-greenSoft text-brand-green"
+                    }`}
+                  >
+                    <Icon className="h-6 w-6" aria-hidden="true" />
+                  </span>
                   <h3 className="mt-4 text-xl font-extrabold text-slate-900">
                     {card.title}
                   </h3>

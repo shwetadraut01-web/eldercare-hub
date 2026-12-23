@@ -1,7 +1,6 @@
 // ============================================================
 // ElderCare Hub - Demo Data, Fall Logic & EN/JP Translations
 // Pure JavaScript, no backend, no database, no login.
-// Preserves original ElderCare Hub features alongside new safety modules.
 // ============================================================
 
 export const PROJECT_LINKS = {
@@ -158,7 +157,7 @@ export const INITIAL_ROUTINE = [
   { id: "sleep", label: { en: "Sleep", ja: "就寝" }, time: "21:30", done: false },
 ];
 
-// Existing Feature: Helper Booking Directory (preserved from original project, country-neutral)
+// Helper Booking Directory (18 helpers across 6 service categories)
 export const HELPER_CATEGORIES = [
   { id: "all", label: { en: "All", ja: "すべて" } },
   { id: "Cleaning", label: { en: "Cleaning", ja: "お掃除" } },
@@ -170,6 +169,7 @@ export const HELPER_CATEGORIES = [
 ];
 
 export const HELPERS_DIRECTORY = [
+  // Cleaning (3)
   {
     id: "h-1",
     name: { en: "Rohan Mehta", ja: "ロハン・メータ" },
@@ -177,50 +177,169 @@ export const HELPERS_DIRECTORY = [
     area: { en: "Central District", ja: "中央エリア" },
     rate: "$15 / hr",
     rating: "4.7",
+    experience: { en: "5 yrs exp", ja: "経験5年" },
   },
   {
     id: "h-2",
+    name: { en: "Elena Morales", ja: "エレナ・モラレス" },
+    service: "Cleaning",
+    area: { en: "Green Park Area", ja: "グリーンパーク周辺" },
+    rate: "$16 / hr",
+    rating: "4.9",
+    experience: { en: "6 yrs exp", ja: "経験6年" },
+  },
+  {
+    id: "h-3",
+    name: { en: "David Kim", ja: "デビッド・キム" },
+    service: "Cleaning",
+    area: { en: "Harbor District", ja: "ハーバーエリア" },
+    rate: "$14 / hr",
+    rating: "4.6",
+    experience: { en: "4 yrs exp", ja: "経験4年" },
+  },
+  // Grocery (3)
+  {
+    id: "h-4",
     name: { en: "Anita Sharma", ja: "アニタ・シャルマ" },
     service: "Grocery",
     area: { en: "Westside", ja: "西エリア" },
     rate: "$12 / hr",
     rating: "4.9",
+    experience: { en: "4 yrs exp", ja: "経験4年" },
   },
   {
-    id: "h-3",
+    id: "h-5",
+    name: { en: "Marcus Brown", ja: "マーカス・ブラウン" },
+    service: "Grocery",
+    area: { en: "Midtown", ja: "ミッドタウン" },
+    rate: "$13 / hr",
+    rating: "4.7",
+    experience: { en: "3 yrs exp", ja: "経験3年" },
+  },
+  {
+    id: "h-6",
+    name: { en: "Nadia Hassan", ja: "ナディア・ハッサン" },
+    service: "Grocery",
+    area: { en: "Lakeview", ja: "レイクビュー" },
+    rate: "$12 / hr",
+    rating: "4.8",
+    experience: { en: "5 yrs exp", ja: "経験5年" },
+  },
+  // Laundry (3)
+  {
+    id: "h-7",
     name: { en: "Sunil Rao", ja: "スニル・ラオ" },
     service: "Laundry",
     area: { en: "Northside", ja: "北エリア" },
     rate: "$10 / hr",
     rating: "4.5",
+    experience: { en: "3 yrs exp", ja: "経験3年" },
   },
   {
-    id: "h-4",
+    id: "h-8",
+    name: { en: "Grace Chen", ja: "グレース・チェン" },
+    service: "Laundry",
+    area: { en: "Riverdale", ja: "リバーデール" },
+    rate: "$11 / hr",
+    rating: "4.8",
+    experience: { en: "5 yrs exp", ja: "経験5年" },
+  },
+  {
+    id: "h-9",
+    name: { en: "Daniel Okafor", ja: "ダニエル・オカフォー" },
+    service: "Laundry",
+    area: { en: "Hilltop", ja: "ヒルトップ" },
+    rate: "$11 / hr",
+    rating: "4.6",
+    experience: { en: "4 yrs exp", ja: "経験4年" },
+  },
+  // Personal Care (3)
+  {
+    id: "h-10",
     name: { en: "Kavita Patil", ja: "カビタ・パティル" },
     service: "Personal Care",
     area: { en: "City Center", ja: "市内中心部" },
     rate: "$18 / hr",
     rating: "4.8",
+    experience: { en: "7 yrs exp", ja: "経験7年" },
   },
   {
-    id: "h-5",
+    id: "h-11",
+    name: { en: "Sarah Miller", ja: "サラ・ミラー" },
+    service: "Personal Care",
+    area: { en: "Oakridge", ja: "オークリッジ" },
+    rate: "$20 / hr",
+    rating: "4.9",
+    experience: { en: "8 yrs exp", ja: "経験8年" },
+  },
+  {
+    id: "h-12",
+    name: { en: "Haruto Watanabe", ja: "渡辺 陽翔" },
+    service: "Personal Care",
+    area: { en: "Parkside", ja: "パークサイド" },
+    rate: "$19 / hr",
+    rating: "4.8",
+    experience: { en: "6 yrs exp", ja: "経験6年" },
+  },
+  // Companionship (3)
+  {
+    id: "h-13",
     name: { en: "Rajesh Kulkarni", ja: "ラジェシュ・クルカルニ" },
     service: "Companionship",
     area: { en: "South District", ja: "南エリア" },
     rate: "$14 / hr",
     rating: "4.6",
+    experience: { en: "5 yrs exp", ja: "経験5年" },
   },
   {
-    id: "h-6",
+    id: "h-14",
+    name: { en: "Hannah Novak", ja: "ハンナ・ノヴァク" },
+    service: "Companionship",
+    area: { en: "Maple Heights", ja: "メープルハイツ" },
+    rate: "$15 / hr",
+    rating: "4.9",
+    experience: { en: "6 yrs exp", ja: "経験6年" },
+  },
+  {
+    id: "h-15",
+    name: { en: "Omar Farooq", ja: "オマル・ファルーク" },
+    service: "Companionship",
+    area: { en: "Old Town", ja: "旧市街エリア" },
+    rate: "$14 / hr",
+    rating: "4.7",
+    experience: { en: "4 yrs exp", ja: "経験4年" },
+  },
+  // Other (3)
+  {
+    id: "h-16",
     name: { en: "Sneha Joshi", ja: "スネハ・ジョシ" },
     service: "Other",
     area: { en: "Eastside", ja: "東エリア" },
     rate: "$11 / hr",
     rating: "4.4",
+    experience: { en: "3 yrs exp", ja: "経験3年" },
+  },
+  {
+    id: "h-17",
+    name: { en: "Lucas Silva", ja: "ルーカス・シルバ" },
+    service: "Other",
+    area: { en: "Downtown", ja: "ダウンタウン" },
+    rate: "$13 / hr",
+    rating: "4.7",
+    experience: { en: "4 yrs exp", ja: "経験4年" },
+  },
+  {
+    id: "h-18",
+    name: { en: "Mei Lin", ja: "メイ・リン" },
+    service: "Other",
+    area: { en: "Sunnyvale", ja: "サニーベール" },
+    rate: "$12 / hr",
+    rating: "4.8",
+    experience: { en: "5 yrs exp", ja: "経験5年" },
   },
 ];
 
-// Existing Feature: Medicine Identification Sample Metadata (from original app.py)
+// Medicine Identification Sample Metadata
 export const SAMPLE_MEDICINE_INFO = {
   name: { en: "Paracetamol", ja: "パラセタモール（アセトアミノフェン）" },
   dosage: { en: "500 mg (typical adult tablet)", ja: "500 mg（一般的な成人用錠剤）" },
@@ -242,7 +361,7 @@ export const SAMPLE_MEDICINE_INFO = {
   },
 };
 
-// Existing Feature: Safe Client-Side Medical Assistant Q&A Responses
+// Safe Client-Side Medical Assistant Q&A Responses
 export function getAssistantReply(question, lang) {
   const q = (question || "").toLowerCase();
 
@@ -346,14 +465,14 @@ export const TRANSLATIONS = {
       assistant: "Assistant",
     },
     footer: {
-      text: "ElderCare Hub — Demo Mode with sample data only. Original project modules are preserved in the repository.",
+      text: "ElderCare Hub — Unified senior safety, health monitoring, and daily care platform (Demo Mode).",
       authors: "Authors: Shreya Raut, Shweta Raut, Mrunali Kulkarni, Atharva Jadhao",
     },
     home: {
       badge: "Built for Seniors & Families Worldwide",
       title: "ElderCare Hub - Safety for Elderly, Peace for Family.",
       subtitle:
-        "A calm, easy-to-read platform combining your existing helper booking, medical assistant, and reminders with new fall detection, SOS alerts, and live health monitoring.",
+        "A calm, easy-to-read platform bringing together health monitoring, fall detection, SOS alerts, medicine reminders, helper booking, and a medical assistant in one place.",
       btnDashboard: "Live Dashboard",
       btnSimulateFall: "Simulate Fall",
       btnWatchVideo: "Watch Video",
@@ -367,45 +486,43 @@ export const TRANSLATIONS = {
       globalStatLabel: "people globally will be aged 60 or older by 2030 (WHO)",
       globalDesc:
         "Independent senior living is growing in every region—by 2050, more than 2.1 billion people worldwide will be aged 60 and over. ElderCare Hub combines multilingual support (EN / JP), large 18px+ text, 20px+ buttons, and instant fall alerts so families anywhere can stay reassured every day.",
-      featuresTitle: "Platform Features (Existing + New)",
+      featuresTitle: "Platform Features",
       featuresSubtitle:
-        "All original ElderCare Hub features are kept intact alongside the new safety modules.",
-      newBadge: "New Feature",
-      existingBadge: "Existing Feature",
+        "Everything seniors and families need for daily care, health tracking, and emergency safety.",
       featureCards: [
         {
           href: "/dashboard",
-          badge: "new",
+          tone: "blue",
           title: "Live Health Dashboard",
           desc: "Heart rate, blood pressure, steps, sleep, fall status, and medicine summary with demo data.",
         },
         {
           href: "/fall-detection",
-          badge: "new",
+          tone: "blue",
           title: "Fall Detection (10s Countdown)",
           desc: "Red emergency alert screen with cancel option and automatic family/hospital notification.",
         },
         {
           href: "/emergency",
-          badge: "new",
+          tone: "blue",
           title: "SOS Button & Alert Log",
           desc: "One-tap immediate SOS alert with emergency contact calling and live alert history.",
         },
         {
           href: "/medicine",
-          badge: "existing",
+          tone: "green",
           title: "Medicine & Daily Routine",
           desc: "Morning, afternoon, and night tracking with automatic overdue red Missed alerts and checkboxes.",
         },
         {
           href: "/helpers",
-          badge: "existing",
+          tone: "green",
           title: "Helper Booking System",
-          desc: "Browse, filter, search, and book trusted household helpers and view My Bookings.",
+          desc: "Browse, filter, search, and book trusted household helpers and manage My Bookings.",
         },
         {
           href: "/assistant",
-          badge: "existing",
+          tone: "green",
           title: "AI Medical Assistant",
           desc: "Simple health Q&A chatbot, medicine identification preview, prescription workflow, and custom reminders.",
         },
@@ -533,7 +650,7 @@ export const TRANSLATIONS = {
     },
     assistant: {
       title: "Medical Assistant & Reminders",
-      subtitle: "Preserved original assistant features: AI health Q&A, medicine info, prescription preview, and custom reminders.",
+      subtitle: "Ask health questions, preview medicine and prescription details, and manage custom reminders.",
       chatTitle: "AI Medical Chatbot",
       chatSubtitle: "Ask simple health questions in easy language (demo guidance only, not a diagnosis).",
       chatPlaceholder: "e.g., What should I do for a fever?",
@@ -545,7 +662,7 @@ export const TRANSLATIONS = {
         "Better sleep",
       ],
       medIdTitle: "Medicine Identification",
-      medIdDesc: "Upload a medicine photo to preview details. (Demo displays Paracetamol reference; full CNN backend model is preserved in MediVision-main/app.py.)",
+      medIdDesc: "Upload a medicine photo to preview details. (Demo displays Paracetamol reference; CNN module included in MediVision-main/app.py.)",
       uploadLabel: "Upload Medicine Photo",
       sampleBtn: "Show Sample (Paracetamol)",
       usageLabel: "Uses",
@@ -553,9 +670,9 @@ export const TRANSLATIONS = {
       sideEffectsLabel: "Possible Side Effects",
       dosageLabel: "Dosage",
       prescriptionTitle: "Prescription Analyzer",
-      prescriptionDesc: "Upload a prescription image to preview the digital checklist workflow. (Full CNN + OCR Streamlit script is preserved in MediVision-main/app2.py.)",
+      prescriptionDesc: "Upload a prescription image to preview the digital checklist workflow. (CNN + OCR module included in MediVision-main/app2.py.)",
       uploadPrescriptionLabel: "Upload Prescription Photo",
-      prescriptionPreviewNote: "Preview ready! Connect the preserved Python OCR module (MediVision-main/app2.py) for live handwriting extraction.",
+      prescriptionPreviewNote: "Preview ready! Connect the Python OCR module (MediVision-main/app2.py) for live handwriting extraction.",
       reminderTitle: "Custom Medicine Reminders",
       reminderTextLabel: "Reminder",
       reminderTextPlaceholder: "e.g., Take evening tablet",
@@ -580,14 +697,14 @@ export const TRANSLATIONS = {
       assistant: "医療アシスタント",
     },
     footer: {
-      text: "ElderCare Hub — デモデータを使用しています。元のプロジェクト機能もリポジトリ内に保持されています。",
+      text: "ElderCare Hub — 高齢者の安全・健康管理・生活支援プラットフォーム（デモモード）。",
       authors: "制作チーム：Shreya Raut, Shweta Raut, Mrunali Kulkarni, Atharva Jadhao",
     },
     home: {
       badge: "世界中の高齢者とご家族のために設計",
       title: "ElderCare Hub - 高齢者の安全と、ご家族の安心を。",
       subtitle:
-        "従来のヘルパー予約・医療アシスタント・リマインダー機能はそのままに、転倒検知・緊急SOS・健康見守りを追加した分かりやすいプラットフォームです。",
+        "健康見守り・転倒検知・緊急SOS・お薬リマインダー・ヘルパー予約・医療アシスタントをひとつにまとめた分かりやすいプラットフォームです。",
       btnDashboard: "ライブダッシュボード",
       btnSimulateFall: "転倒シミュレーション",
       btnWatchVideo: "紹介動画を見る",
@@ -601,45 +718,43 @@ export const TRANSLATIONS = {
       globalStatLabel: "2030年に世界の60歳以上の割合が到達見込み（WHO）",
       globalDesc:
         "高齢者の自立した暮らしは世界中のすべての国・地域で広がっており、2050年には60歳以上が21億人に達すると予測されています。ElderCare Hubは多言語対応（EN / JP）、18px以上の大きな文字、20px以上の押しやすいボタン、迅速な転倒通知で毎日の安心を支えます。",
-      featuresTitle: "プラットフォーム機能（既存＋新機能）",
+      featuresTitle: "主な機能",
       featuresSubtitle:
-        "これまでのElderCare Hubの機能をすべて残したまま、新しい安全機能を追加しました。",
-      newBadge: "新機能",
-      existingBadge: "既存機能",
+        "日々の見守り、健康管理、緊急時の安心に必要な機能をすべて備えています。",
       featureCards: [
         {
           href: "/dashboard",
-          badge: "new",
+          tone: "blue",
           title: "健康ダッシュボード",
           desc: "心拍数・血圧・歩数・睡眠・転倒ステータス・お薬状況をデモデータで確認できます。",
         },
         {
           href: "/fall-detection",
-          badge: "new",
+          tone: "blue",
           title: "転倒検知（10秒カウントダウン）",
           desc: "赤い緊急画面でキャンセル確認を行い、応答がない場合はご家族と病院へ通知します。",
         },
         {
           href: "/emergency",
-          badge: "new",
+          tone: "blue",
           title: "緊急SOSボタン・履歴",
           desc: "カウントダウンなしで即時通知し、緊急連絡先への発信とアラート履歴を確認できます。",
         },
         {
           href: "/medicine",
-          badge: "existing",
+          tone: "green",
           title: "お薬・毎日の日課",
           desc: "朝・昼・夜のお薬を管理し、未服用で時刻を過ぎた場合は赤色で「飲み忘れ」を表示します。",
         },
         {
           href: "/helpers",
-          badge: "existing",
+          tone: "green",
           title: "ヘルパー予約システム",
           desc: "家事・介助ヘルパーをサービス別・キーワードで検索し、予約と予約確認ができます。",
         },
         {
           href: "/assistant",
-          badge: "existing",
+          tone: "green",
           title: "AI医療アシスタント",
           desc: "健康Q&Aチャットボット、お薬情報プレビュー、処方箋プレビュー、カスタムリマインダー。",
         },
@@ -767,14 +882,14 @@ export const TRANSLATIONS = {
     },
     assistant: {
       title: "医療アシスタント・リマインダー",
-      subtitle: "既存機能：AI健康チャットボット、お薬情報、処方箋プレビュー、カスタムリマインダー。",
+      subtitle: "健康相談チャット、お薬・処方箋プレビュー、カスタムリマインダーをまとめて利用できます。",
       chatTitle: "AI医療チャットボット",
       chatSubtitle: "分かりやすい言葉で一般的な健康相談ができます（診断ではありません）。",
       chatPlaceholder: "例：熱がある時はどうすればよいですか？",
       sendBtn: "送信",
       quickPrompts: ["発熱時の対処", "血圧のコツ", "めまいがする", "よく眠るには"],
       medIdTitle: "お薬識別プレビュー",
-      medIdDesc: "写真をアップロードするとお薬情報をプレビューできます（完全なCNNモデルは MediVision-main/app.py に保持されています）。",
+      medIdDesc: "写真をアップロードするとお薬情報をプレビューできます（CNNモジュールは MediVision-main/app.py に同梱）。",
       uploadLabel: "お薬の写真を選択",
       sampleBtn: "サンプルを表示（パラセタモール）",
       usageLabel: "主な用途",
@@ -782,9 +897,9 @@ export const TRANSLATIONS = {
       sideEffectsLabel: "考えられる副作用",
       dosageLabel: "用量",
       prescriptionTitle: "処方箋アナライザー",
-      prescriptionDesc: "処方箋の画像をアップロードして確認フローを体験できます（完全なCNN+OCRスクリプトは MediVision-main/app2.py に保持されています）。",
+      prescriptionDesc: "処方箋の画像をアップロードして確認フローを体験できます（CNN+OCRモジュールは MediVision-main/app2.py に同梱）。",
       uploadPrescriptionLabel: "処方箋の写真を選択",
-      prescriptionPreviewNote: "プレビュー準備完了。手書きOCRを実行するには保存済みの Python モジュール（MediVision-main/app2.py）を接続してください。",
+      prescriptionPreviewNote: "プレビュー準備完了。手書きOCRを実行するには Python モジュール（MediVision-main/app2.py）を接続してください。",
       reminderTitle: "カスタムお薬リマインダー",
       reminderTextLabel: "内容",
       reminderTextPlaceholder: "例：夕食後のお薬を飲む",

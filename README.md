@@ -12,23 +12,18 @@ When help arrives late, preventable injuries become life-threatening emergencies
 
 ## Solution
 
-ElderCare Hub is a clean, globally accessible, multilingual (`EN | JP`) senior care platform designed with large `18px+` text and `20px+` buttons.  
-It preserves all original ElderCare Hub features—Helper Booking, AI Medical Assistant, Medicine Identification preview, Prescription workflow, and Reminders—inside the web app while keeping the original `MediVision-main/` source intact in the repository.  
-It also adds new safety features: Live Health Dashboard, Fall Detection with a 10-second cancel countdown, instant SOS Button, Emergency Contacts, and Alert Log.
+ElderCare Hub is a clean, globally accessible, multilingual (`EN | JP`) senior safety and care platform designed with large `18px+` text and `20px+` buttons.  
+It brings together health monitoring, fall detection with a 10-second cancel countdown, instant SOS alerts, medicine reminders, daily routines, helper booking, and an AI medical assistant in one simple interface.
 
-## Existing Features (Preserved)
+## Features
 
-1. **Helper Booking System (`/helpers`)** — Browse, search, and filter household helpers (Cleaning, Grocery, Laundry, Personal Care, Companionship, Other), book a helper with date/time, and manage **My Bookings**.
-2. **AI Medical Assistant (`/assistant`)** — Simple health Q&A chatbot in easy language, Medicine Identification preview (Paracetamol sample info), Prescription Analyzer upload preview, and Custom Medicine Reminders.
-3. **Original Project Archive (`MediVision-main/`)** — All original HTML/CSS/JS, Flask (`app.py`), and Streamlit CNN+OCR (`app2.py`) files from the repository are preserved untouched.
-
-## New Safety Features Added
-
-1. **Fall Detection with 10 sec Countdown (`/fall-detection`)** — Full-screen red alert with cancel option; automatically alerts family and hospital if unanswered.
-2. **SOS Button (`/emergency`)** — One-tap red emergency button with no countdown that immediately shows "Help is on the way" and logs the alert.
-3. **Medicine Reminder & Daily Routine (`/medicine`)** — Morning, Afternoon, and Night tracking that automatically marks overdue unconfirmed doses as **Missed** in red, plus 5 daily routine checkboxes.
-4. **Health Dashboard with Demo Data (`/dashboard`)** — Profile card for Demo - Sato Hanako (Age 78, Home) with Heart Rate, Blood Pressure, Steps, Sleep, Fall Status, Medicine Status, and **Try with Demo Data**.
-5. **Emergency Contacts + Alert Log (`/emergency`)** — One-tap Call links for Son, Daughter, and Nearest Hospital paired with a live Time + Alert + To Whom log.
+1. **Live Health Dashboard (`/dashboard`)** — Profile card for Demo - Sato Hanako (Age 78, Home) with Heart Rate, Blood Pressure, Steps, Sleep, Fall Status, Medicine Status, and **Try with Demo Data**.
+2. **Fall Detection with 10 sec Countdown (`/fall-detection`)** — Full-screen red alert with cancel option; automatically alerts family and hospital if unanswered.
+3. **Emergency SOS & Contacts (`/emergency`)** — One-tap red SOS button (no countdown, shows "Help is on the way"), Call links for Son, Daughter, and Nearest Hospital, plus a live Time + Alert + To Whom log.
+4. **Medicine Reminder & Daily Routine (`/medicine`)** — Morning, Afternoon, and Night tracking that automatically marks overdue unconfirmed doses as **Missed** in red, plus 5 daily routine checkboxes.
+5. **Helper Booking System (`/helpers`)** — Browse, search, and filter 18 household helpers across Cleaning, Grocery, Laundry, Personal Care, Companionship, and Other, book with date/time, and manage **My Bookings**.
+6. **AI Medical Assistant (`/assistant`)** — Health Q&A chatbot in easy language, Medicine Identification preview (Paracetamol sample info), Prescription Analyzer upload preview, and Custom Medicine Reminders.
+7. **Python Modules (`MediVision-main/`)** — Included HTML/CSS/JS, Flask (`app.py`), and Streamlit CNN+OCR (`app2.py`) modules.
 
 ## How Fall Detection Works
 
@@ -64,7 +59,7 @@ npm start
 - **Tailwind CSS**
 - **JavaScript** (No TypeScript, No backend required for the web demo)
 - **Vercel** (Live deployment)
-- **Preserved Original Modules:** Python Flask, Streamlit, TensorFlow/OCR, Bootstrap, HTML/CSS/JS inside `MediVision-main/`
+- **Additional Modules:** Python Flask, Streamlit, TensorFlow/OCR, Bootstrap, HTML/CSS/JS inside `MediVision-main/`
 
 ## Screenshots
 
