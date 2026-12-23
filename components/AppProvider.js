@@ -8,19 +8,12 @@ import {
   INITIAL_ROUTINE,
   TRANSLATIONS,
 } from "@/data/data";
+import { formatReadableDateTime } from "@/data/validation";
 
 const AppContext = createContext(null);
 
 function formatCurrentTime() {
-  try {
-    return new Date().toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-    });
-  } catch {
-    return "Now";
-  }
+  return formatReadableDateTime(new Date());
 }
 
 function getEffectiveMedicineStatus(med, currentMinutes) {
@@ -43,6 +36,9 @@ export function AppProvider({ children }) {
   const [bookings, setBookings] = useState([]);
   const [customReminders, setCustomReminders] = useState([]);
   const [currentMinutes, setCurrentMinutes] = useState(null);
+  const [lastCheckedTime, setLastCheckedTime] = useState("");
+  const [lastSosTime, setLastSosTime] = useState(0);
+  const [sosDuplicateWarning, setSosDuplicateWarning] = useState(false);
   const [hydrated, setHydrated] = useState(false);
 
   // Hydrate persisted language & demo state from localStorage safely
@@ -73,6 +69,9 @@ export function AppProvider({ children }) {
     const updateClock = () => {
       const now = new Date();
       setCurrentMinutes(now.getHours() * 60 + now.getMinutes());
+      setLastCheckedTime(
+        now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      );
     };
     updateClock();
     const timer = window.setInterval(updateClock, 30000);
@@ -149,6 +148,14 @@ export function AppProvider({ children }) {
   }, [addAlertLog]);
 
   const triggerSOSAlert = useCallback(() => {
+    const nowMs = Date.now();
+    if (nowMs - lastSosTime < 5000) {
+      setSosDuplicateWarning(true);
+      window.setTimeout(() => setSosDuplicateWarning(false), 3500);
+      return;
+    }
+    setLastSosTime(nowMs);
+    setSosDuplicateWarning(false);
     setSosActive(true);
     setFallStatus("detected");
     addAlertLog({
@@ -162,16 +169,23 @@ export function AppProvider({ children }) {
         ja: TRANSLATIONS.ja.emergency.sosRecipients,
       },
     });
-  }, [addAlertLog]);
+  }, [addAlertLog, lastSosTime]);
 
   const resetToSafe = useCallback(() => {
     setFallStatus("safe");
     setSosActive(false);
+    setSosDuplicateWarning(false);
   }, []);
 
   const setMedicineStatus = useCallback((id, status) => {
+    const timestamp =
+      status === "taken"
+        ? new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        : "";
     setMedicines((prev) =>
-      prev.map((med) => (med.id === id ? { ...med, status } : med))
+      prev.map((med) =>
+        med.id === id ? { ...med, status, takenAt: timestamp } : med
+      )
     );
   }, []);
 
@@ -212,6 +226,8 @@ export function AppProvider({ children }) {
     fallStatus,
     setFallStatus,
     sosActive,
+    sosDuplicateWarning,
+    lastCheckedTime,
     alertLog,
     triggerFallAlertSent,
     triggerSOSAlert,

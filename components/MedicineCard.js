@@ -1,6 +1,6 @@
 "use client";
 
-import { Pill, CheckCircle2, XCircle, Clock } from "lucide-react";
+import { Pill, CheckCircle2, XCircle, Clock, RotateCcw } from "lucide-react";
 
 export default function MedicineCard({ med, lang, t, onSetStatus }) {
   const status = med.effectiveStatus;
@@ -70,11 +70,17 @@ export default function MedicineCard({ med, lang, t, onSetStatus }) {
         </span>
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+      {status === "taken" && med.takenAt && (
+        <p className="mt-3 text-base font-semibold text-brand-greenDark">
+          {t.medicine.takenAtLabel}: {med.takenAt}
+        </p>
+      )}
+
+      <div className="mt-5 flex flex-col gap-3 sm:flex-row">
         <button
           type="button"
           onClick={() => onSetStatus(med.id, "taken")}
-          className={`flex items-center justify-center gap-2 rounded-2xl px-6 py-4 text-xl font-bold transition-colors ${
+          className={`flex flex-1 items-center justify-center gap-2 rounded-2xl px-6 py-4 text-xl font-bold transition-colors ${
             status === "taken"
               ? "bg-brand-green text-white shadow-sm"
               : "border-2 border-brand-green bg-white text-brand-green hover:bg-brand-greenSoft"
@@ -87,7 +93,7 @@ export default function MedicineCard({ med, lang, t, onSetStatus }) {
         <button
           type="button"
           onClick={() => onSetStatus(med.id, "missed")}
-          className={`flex items-center justify-center gap-2 rounded-2xl px-6 py-4 text-xl font-bold transition-colors ${
+          className={`flex flex-1 items-center justify-center gap-2 rounded-2xl px-6 py-4 text-xl font-bold transition-colors ${
             status === "missed"
               ? "bg-brand-red text-white shadow-sm"
               : "border-2 border-red-300 bg-white text-brand-red hover:bg-brand-redSoft"
@@ -96,6 +102,17 @@ export default function MedicineCard({ med, lang, t, onSetStatus }) {
           <XCircle className="h-6 w-6" aria-hidden="true" />
           {t.medicine.btnMarkMissed}
         </button>
+
+        {(med.status === "taken" || med.status === "missed") && (
+          <button
+            type="button"
+            onClick={() => onSetStatus(med.id, "pending")}
+            className="inline-flex items-center justify-center gap-1.5 rounded-2xl border-2 border-slate-200 bg-white px-5 py-4 text-lg font-bold text-slate-700 hover:bg-slate-50"
+          >
+            <RotateCcw className="h-5 w-5" aria-hidden="true" />
+            {t.medicine.btnResetPending}
+          </button>
+        )}
       </div>
     </div>
   );

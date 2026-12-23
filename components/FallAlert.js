@@ -43,6 +43,7 @@ export default function FallAlert() {
   }, [countdownActive, secondsLeft, triggerFallAlertSent]);
 
   const handleSimulateFall = () => {
+    if (countdownActive) return;
     alertFiredRef.current = false;
     setOutcome(null);
     setSecondsLeft(COUNTDOWN_SECONDS);

@@ -4,7 +4,7 @@ import { AlertTriangle, CheckCircle2, RotateCcw } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
 
 export default function SOSButton() {
-  const { t, sosActive, triggerSOSAlert, resetToSafe } = useApp();
+  const { t, sosActive, sosDuplicateWarning, triggerSOSAlert, resetToSafe } = useApp();
 
   return (
     <div className="flex flex-col items-center rounded-3xl border-2 border-red-200 bg-white p-8 text-center shadow-sm sm:p-10">
@@ -23,6 +23,12 @@ export default function SOSButton() {
       <p className="mt-6 text-xl font-semibold text-slate-700">
         {t.emergency.sosHelper}
       </p>
+
+      {sosDuplicateWarning && (
+        <p className="mt-3 rounded-xl border border-blue-200 bg-brand-blueSoft px-4 py-2 text-base font-semibold text-brand-blueDark">
+          {t.emergency.sosDuplicateNote}
+        </p>
+      )}
 
       {sosActive && (
         <div

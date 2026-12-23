@@ -5,10 +5,18 @@ import { useApp } from "@/components/AppProvider";
 import MedicineCard from "@/components/MedicineCard";
 
 export default function MedicinePage() {
-  const { lang, t, medicines, setMedicineStatus, routine, toggleRoutineItem } =
-    useApp();
+  const {
+    lang,
+    t,
+    medicines,
+    setMedicineStatus,
+    routine,
+    toggleRoutineItem,
+    lastCheckedTime,
+  } = useApp();
 
   const completedCount = routine.filter((item) => item.done).length;
+  const takenMedCount = medicines.filter((m) => m.effectiveStatus === "taken").length;
 
   return (
     <div className="space-y-10">
@@ -17,6 +25,12 @@ export default function MedicinePage() {
           {t.medicine.title}
         </h1>
         <p className="mt-1 text-xl text-slate-600">{t.medicine.subtitle}</p>
+        {lastCheckedTime && (
+          <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-4 py-1 text-base font-semibold text-slate-700">
+            <Clock className="h-4 w-4 text-brand-blue" aria-hidden="true" />
+            {t.medicine.lastCheckedLabel}: {lastCheckedTime}
+          </p>
+        )}
       </div>
 
       {/* Medicine Schedule: Morning / Afternoon / Night */}
@@ -85,15 +99,22 @@ export default function MedicinePage() {
                     aria-hidden="true"
                   />
                 )}
-                <span
-                  className={`text-2xl font-bold ${
-                    item.done
-                      ? "text-brand-greenDark line-through"
-                      : "text-slate-900"
-                  }`}
-                >
-                  {item.label[lang]}
-                </span>
+                <div>
+                  <span
+                    className={`block text-2xl font-bold ${
+                      item.done
+                        ? "text-brand-greenDark line-through"
+                        : "text-slate-900"
+                    }`}
+                  >
+                    {item.label[lang]}
+                  </span>
+                  {item.id === "medicine" && (
+                    <span className="text-sm font-semibold text-slate-600">
+                      {t.dashboard.takenCount}: {takenMedCount} / {medicines.length}
+                    </span>
+                  )}
+                </div>
               </div>
 
               <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-slate-100 px-3 py-1.5 text-base font-semibold text-slate-600">

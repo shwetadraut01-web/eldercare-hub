@@ -16,6 +16,11 @@ import {
 import { useApp } from "@/components/AppProvider";
 import DashboardCard from "@/components/DashboardCard";
 import { ELDERLY_PROFILE } from "@/data/data";
+import {
+  assessBloodPressure,
+  assessHeartRate,
+  assessSleep,
+} from "@/data/validation";
 
 export default function DashboardPage() {
   const { lang, t, vitals, demoUpdatedAt, loadNextDemoData, fallStatus, medicines } =
@@ -24,6 +29,44 @@ export default function DashboardPage() {
   const takenCount = medicines.filter((m) => m.effectiveStatus === "taken").length;
   const missedCount = medicines.filter((m) => m.effectiveStatus === "missed").length;
   const pendingCount = medicines.filter((m) => m.effectiveStatus === "pending").length;
+
+  const hrStatus = assessHeartRate(vitals.heartRate);
+  const bpStatus = assessBloodPressure(vitals.bloodPressure);
+  const sleepStatus = assessSleep(vitals.sleep);
+
+  const stepsPercent = Math.min(100, Math.round((vitals.steps / 5000) * 100));
+
+  const hrNote =
+    hrStatus.level === "low"
+      ? t.dashboard.hrLowNote
+      : hrStatus.level === "high"
+        ? t.dashboard.hrHighNote
+        : t.dashboard.heartRateNote;
+
+  const bpNote =
+    bpStatus.level === "high"
+      ? t.dashboard.bpHighNote
+      : bpStatus.level === "elevated"
+        ? t.dashboard.bpElevatedNote
+        : t.dashboard.bloodPressureNote;
+
+  const sleepNote =
+    sleepStatus.level === "low"
+      ? t.dashboard.sleepLowNote
+      : sleepStatus.level === "fair"
+        ? t.dashboard.sleepFairNote
+        : t.dashboard.sleepNote;
+
+  const getBadgeLabel = (level) => {
+    const map = {
+      normal: t.dashboard.statusNormal,
+      elevated: t.dashboard.statusElevated,
+      high: t.dashboard.statusHigh,
+      low: t.dashboard.statusLow,
+      fair: t.dashboard.statusFair,
+    };
+    return map[level] || t.dashboard.statusNormal;
+  };
 
   return (
     <div className="space-y-6">
@@ -197,39 +240,43 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      {/* 4 Health Metric Cards */}
+      {/* 4 Validated Health Metric Cards */}
       <section className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         <DashboardCard
           icon={Heart}
           title={t.dashboard.heartRate}
           value={vitals.heartRate}
           unit={t.dashboard.heartRateUnit}
-          note={t.dashboard.heartRateNote}
-          tone="blue"
+          badgeText={getBadgeLabel(hrStatus.level)}
+          note={hrNote}
+          tone={hrStatus.tone}
         />
         <DashboardCard
           icon={Activity}
           title={t.dashboard.bloodPressure}
           value={vitals.bloodPressure}
           unit={t.dashboard.bloodPressureUnit}
-          note={t.dashboard.bloodPressureNote}
-          tone="green"
+          badgeText={getBadgeLabel(bpStatus.level)}
+          note={bpNote}
+          tone={bpStatus.tone}
         />
         <DashboardCard
           icon={Footprints}
           title={t.dashboard.steps}
           value={vitals.steps.toLocaleString()}
           unit={t.dashboard.stepsUnit}
-          note={t.dashboard.stepsNote}
-          tone="blue"
+          badgeText={`${stepsPercent}%`}
+          note={`${stepsPercent}% ${t.dashboard.stepsGoalLabel}`}
+          tone={stepsPercent >= 100 ? "green" : "blue"}
         />
         <DashboardCard
           icon={Moon}
           title={t.dashboard.sleep}
           value={vitals.sleep}
           unit={t.dashboard.sleepUnit}
-          note={t.dashboard.sleepNote}
-          tone="green"
+          badgeText={getBadgeLabel(sleepStatus.level)}
+          note={sleepNote}
+          tone={sleepStatus.tone}
         />
       </section>
     </div>
