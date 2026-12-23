@@ -18,7 +18,7 @@ import {
   PhoneCall,
 } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
-import { ELDERLY_PROFILE, PROJECT_LINKS } from "@/data/data";
+import { PROJECT_LINKS } from "@/data/data";
 
 const CARD_ICONS = [
   Activity,
@@ -30,8 +30,17 @@ const CARD_ICONS = [
 ];
 
 export default function HomePage() {
-  const { lang, t, fallStatus } = useApp();
+  const { lang, t, patientProfile, fallStatus } = useApp();
   const [videoModalOpen, setVideoModalOpen] = useState(false);
+
+  const displayName =
+    typeof patientProfile.name === "string"
+      ? patientProfile.name
+      : patientProfile.name[lang];
+  const displayLocation =
+    typeof patientProfile.location === "string"
+      ? patientProfile.location
+      : patientProfile.location[lang];
 
   const handleWatchVideo = () => {
     if (PROJECT_LINKS.videoUrl && PROJECT_LINKS.videoUrl.trim().length > 0) {
@@ -93,20 +102,19 @@ export default function HomePage() {
           <div className="rounded-3xl border-2 border-blue-100 bg-white p-6 shadow-md">
             <div className="overflow-hidden rounded-2xl border border-slate-100">
               <img
-                src={ELDERLY_PROFILE.avatar}
-                alt={ELDERLY_PROFILE.name[lang]}
+                src={patientProfile.avatar}
+                alt={displayName}
                 className="h-64 w-full object-cover object-top"
               />
             </div>
             <div className="mt-5 flex items-center justify-between gap-3">
               <div>
                 <p className="text-xl font-bold text-slate-900">
-                  {ELDERLY_PROFILE.name[lang]}
+                  {displayName}
                 </p>
                 <p className="mt-0.5 flex items-center gap-1.5 text-base font-medium text-slate-600">
                   <MapPin className="h-4 w-4 text-brand-blue" aria-hidden="true" />
-                  {ELDERLY_PROFILE.location[lang]} · {ELDERLY_PROFILE.age}{" "}
-                  {t.dashboard.years}
+                  {displayLocation} · {patientProfile.age} {t.dashboard.years}
                 </p>
               </div>
               <span

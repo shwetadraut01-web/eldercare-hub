@@ -3,12 +3,22 @@
 import { createContext, useContext, useEffect, useState, useCallback } from "react";
 import {
   DEMO_VITALS_SNAPSHOTS,
+  ELDERLY_PROFILE,
+  EMERGENCY_CONTACTS,
+  EMERGENCY_SCENARIOS,
   INITIAL_ALERT_LOG,
   INITIAL_MEDICINES,
   INITIAL_ROUTINE,
   TRANSLATIONS,
 } from "@/data/data";
 import { formatReadableDateTime } from "@/data/validation";
+import {
+  buildEmergencyMessage,
+  dispatchAutomaticAlert,
+  fetchCurrentLocation,
+  startEmergencyAlarm,
+  stopEmergencyAlarm,
+} from "@/data/alertUtils";
 
 const AppContext = createContext(null);
 
@@ -24,10 +34,30 @@ function getEffectiveMedicineStatus(med, currentMinutes) {
   return currentMinutes >= scheduledMinutes ? "missed" : "pending";
 }
 
+function getContactDisplayName(contact, lang) {
+  if (typeof contact?.name === "string") return contact.name;
+  return contact?.name?.[lang] || contact?.name?.en || "Contact";
+}
+
 export function AppProvider({ children }) {
   const [lang, setLang] = useState("en");
   const [snapshotIndex, setSnapshotIndex] = useState(0);
   const [demoUpdatedAt, setDemoUpdatedAt] = useState("");
+  const [patientProfile, setPatientProfile] = useState({
+    name: ELDERLY_PROFILE.name,
+    age: ELDERLY_PROFILE.age,
+    location: ELDERLY_PROFILE.location,
+    bloodGroup: ELDERLY_PROFILE.bloodGroup,
+    medicalNotes: ELDERLY_PROFILE.medicalNotes,
+    avatar: ELDERLY_PROFILE.avatar,
+  });
+  const [contacts, setContacts] = useState(EMERGENCY_CONTACTS);
+  const [selectedScenarioId, setSelectedScenarioId] = useState("general");
+  const [locationCoords, setLocationCoords] = useState(null);
+  const [gpsStatus, setGpsStatus] = useState("idle"); // "idle" | "loading" | "ready" | "denied" | "unavailable"
+  const [autoAlertStatus, setAutoAlertStatus] = useState(null);
+  const [alarmPlaying, setAlarmPlaying] = useState(false);
+
   const [fallStatus, setFallStatus] = useState("safe"); // "safe" | "detected"
   const [sosActive, setSosActive] = useState(false);
   const [alertLog, setAlertLog] = useState(INITIAL_ALERT_LOG);
@@ -41,7 +71,7 @@ export function AppProvider({ children }) {
   const [sosDuplicateWarning, setSosDuplicateWarning] = useState(false);
   const [hydrated, setHydrated] = useState(false);
 
-  // Hydrate persisted language & demo state from localStorage safely
+  // Hydrate persisted language & user state from localStorage safely
   useEffect(() => {
     try {
       const savedLang = window.localStorage.getItem("eldercare-lang");
@@ -52,6 +82,12 @@ export function AppProvider({ children }) {
       if (savedState) {
         const parsed = JSON.parse(savedState);
         if (typeof parsed.snapshotIndex === "number") setSnapshotIndex(parsed.snapshotIndex);
+        if (parsed.patientProfile && typeof parsed.patientProfile === "object") {
+          setPatientProfile((prev) => ({ ...prev, ...parsed.patientProfile }));
+        }
+        if (Array.isArray(parsed.contacts) && parsed.contacts.length > 0) {
+          setContacts(parsed.contacts);
+        }
         if (parsed.fallStatus === "safe" || parsed.fallStatus === "detected") {
           setFallStatus(parsed.fallStatus);
         }
@@ -77,10 +113,12 @@ export function AppProvider({ children }) {
     const timer = window.setInterval(updateClock, 30000);
     setHydrated(true);
 
-    return () => window.clearInterval(timer);
+    return () => {
+      window.clearInterval(timer);
+      stopEmergencyAlarm();
+    };
   }, []);
 
-  // Update <html lang> when language toggles
   useEffect(() => {
     if (!hydrated) return;
     document.documentElement.lang = lang;
@@ -91,7 +129,6 @@ export function AppProvider({ children }) {
     }
   }, [lang, hydrated]);
 
-  // Persist demo state across page navigation
   useEffect(() => {
     if (!hydrated) return;
     try {
@@ -99,6 +136,8 @@ export function AppProvider({ children }) {
         "eldercare-state",
         JSON.stringify({
           snapshotIndex,
+          patientProfile,
+          contacts,
           fallStatus,
           sosActive,
           alertLog,
@@ -111,7 +150,19 @@ export function AppProvider({ children }) {
     } catch {
       // Ignore storage errors
     }
-  }, [snapshotIndex, fallStatus, sosActive, alertLog, medicines, routine, bookings, customReminders, hydrated]);
+  }, [
+    snapshotIndex,
+    patientProfile,
+    contacts,
+    fallStatus,
+    sosActive,
+    alertLog,
+    medicines,
+    routine,
+    bookings,
+    customReminders,
+    hydrated,
+  ]);
 
   const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
   const vitals = DEMO_VITALS_SNAPSHOTS[snapshotIndex] || DEMO_VITALS_SNAPSHOTS[0];
@@ -119,6 +170,53 @@ export function AppProvider({ children }) {
   const loadNextDemoData = useCallback(() => {
     setSnapshotIndex((prev) => (prev + 1) % DEMO_VITALS_SNAPSHOTS.length);
     setDemoUpdatedAt(formatCurrentTime());
+  }, []);
+
+  const updatePatientProfile = useCallback((updates) => {
+    setPatientProfile((prev) => ({
+      ...prev,
+      name: { en: updates.name, ja: updates.name },
+      age: Number(updates.age),
+      location: { en: updates.location, ja: updates.location },
+      bloodGroup: updates.bloodGroup || "",
+      medicalNotes: updates.medicalNotes || "",
+    }));
+  }, []);
+
+  const addContact = useCallback((contact) => {
+    setContacts((prev) => [
+      {
+        id: `c-${Date.now()}`,
+        name: { en: contact.name, ja: contact.name },
+        role: { en: contact.role || "Family", ja: contact.role || "家族" },
+        phone: contact.phone,
+        email: contact.email || "",
+        relation: { en: "Saved Emergency Contact", ja: "登録済みの緊急連絡先" },
+        isDemo: false,
+      },
+      ...prev,
+    ]);
+  }, []);
+
+  const deleteContact = useCallback((id) => {
+    setContacts((prev) => prev.filter((c) => c.id !== id));
+  }, []);
+
+  const refreshGpsLocation = useCallback(async () => {
+    setGpsStatus("loading");
+    const result = await fetchCurrentLocation();
+    if (result.ok) {
+      setLocationCoords(result.coords);
+      setGpsStatus("ready");
+      return result.coords;
+    }
+    setGpsStatus(result.error === "denied" ? "denied" : "unavailable");
+    return null;
+  }, []);
+
+  const stopAlarm = useCallback(() => {
+    stopEmergencyAlarm();
+    setAlarmPlaying(false);
   }, []);
 
   const addAlertLog = useCallback((entry) => {
@@ -132,8 +230,54 @@ export function AppProvider({ children }) {
     setAlertLog((prev) => [newEntry, ...prev]);
   }, []);
 
-  const triggerFallAlertSent = useCallback(() => {
+  const buildRecipientsLabel = useCallback(
+    (targetLang) => {
+      if (contacts.length === 0) {
+        return targetLang === "ja" ? "連絡先未登録" : "No contacts saved";
+      }
+      return contacts
+        .slice(0, 4)
+        .map((c) => getContactDisplayName(c, targetLang))
+        .join(", ");
+    },
+    [contacts]
+  );
+
+  const getCurrentEmergencyMessage = useCallback(
+    (source = "SOS", coordsOverride = null) => {
+      const scenario =
+        EMERGENCY_SCENARIOS.find((s) => s.id === selectedScenarioId) ||
+        EMERGENCY_SCENARIOS[0];
+      return buildEmergencyMessage({
+        patient: patientProfile,
+        scenarioLabel: scenario.label[lang],
+        timestamp: formatCurrentTime(),
+        locationCoords: coordsOverride || locationCoords,
+        alertSource: source,
+        lang,
+      });
+    },
+    [selectedScenarioId, patientProfile, locationCoords, lang]
+  );
+
+  const sendAutomaticAlertSafe = useCallback(
+    async (source, coords) => {
+      const message = getCurrentEmergencyMessage(source, coords);
+      const subject = `ElderCare Hub EMERGENCY (${source})`;
+      const status = await dispatchAutomaticAlert({
+        contacts,
+        message,
+        subject,
+      });
+      setAutoAlertStatus(status);
+    },
+    [contacts, getCurrentEmergencyMessage]
+  );
+
+  const triggerFallAlertSent = useCallback(async () => {
     setFallStatus("detected");
+    startEmergencyAlarm();
+    setAlarmPlaying(true);
     addAlertLog({
       type: "fall",
       alert: {
@@ -141,41 +285,59 @@ export function AppProvider({ children }) {
         ja: TRANSLATIONS.ja.emergency.fallLogMessage,
       },
       toWhom: {
-        en: TRANSLATIONS.en.emergency.fallRecipients,
-        ja: TRANSLATIONS.ja.emergency.fallRecipients,
+        en: buildRecipientsLabel("en"),
+        ja: buildRecipientsLabel("ja"),
       },
     });
-  }, [addAlertLog]);
+    const coords = await refreshGpsLocation();
+    await sendAutomaticAlertSafe("FALL DETECTED", coords);
+  }, [addAlertLog, buildRecipientsLabel, refreshGpsLocation, sendAutomaticAlertSafe]);
 
-  const triggerSOSAlert = useCallback(() => {
+  const triggerSOSAlert = useCallback(async () => {
     const nowMs = Date.now();
     if (nowMs - lastSosTime < 5000) {
       setSosDuplicateWarning(true);
       window.setTimeout(() => setSosDuplicateWarning(false), 3500);
       return;
     }
+    const scenario =
+      EMERGENCY_SCENARIOS.find((s) => s.id === selectedScenarioId) ||
+      EMERGENCY_SCENARIOS[0];
     setLastSosTime(nowMs);
     setSosDuplicateWarning(false);
     setSosActive(true);
     setFallStatus("detected");
+    startEmergencyAlarm();
+    setAlarmPlaying(true);
     addAlertLog({
       type: "sos",
       alert: {
-        en: TRANSLATIONS.en.emergency.sosLogMessage,
-        ja: TRANSLATIONS.ja.emergency.sosLogMessage,
+        en: `SOS (${scenario.label.en}) — Immediate Emergency Alert`,
+        ja: `SOS（${scenario.label.ja}）— 即時緊急アラート`,
       },
       toWhom: {
-        en: TRANSLATIONS.en.emergency.sosRecipients,
-        ja: TRANSLATIONS.ja.emergency.sosRecipients,
+        en: buildRecipientsLabel("en"),
+        ja: buildRecipientsLabel("ja"),
       },
     });
-  }, [addAlertLog, lastSosTime]);
+    const coords = await refreshGpsLocation();
+    await sendAutomaticAlertSafe("SOS", coords);
+  }, [
+    addAlertLog,
+    buildRecipientsLabel,
+    lastSosTime,
+    refreshGpsLocation,
+    selectedScenarioId,
+    sendAutomaticAlertSafe,
+  ]);
 
   const resetToSafe = useCallback(() => {
     setFallStatus("safe");
     setSosActive(false);
     setSosDuplicateWarning(false);
-  }, []);
+    setAutoAlertStatus(null);
+    stopAlarm();
+  }, [stopAlarm]);
 
   const setMedicineStatus = useCallback((id, status) => {
     const timestamp =
@@ -223,6 +385,20 @@ export function AppProvider({ children }) {
     vitals,
     demoUpdatedAt,
     loadNextDemoData,
+    patientProfile,
+    updatePatientProfile,
+    contacts,
+    addContact,
+    deleteContact,
+    selectedScenarioId,
+    setSelectedScenarioId,
+    locationCoords,
+    gpsStatus,
+    refreshGpsLocation,
+    autoAlertStatus,
+    alarmPlaying,
+    stopAlarm,
+    getCurrentEmergencyMessage,
     fallStatus,
     setFallStatus,
     sosActive,

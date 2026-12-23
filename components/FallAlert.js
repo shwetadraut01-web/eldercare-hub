@@ -9,13 +9,35 @@ import {
   RotateCcw,
   ArrowRight,
   Activity,
+  VolumeX,
+  Phone,
+  MessageSquare,
+  Send,
 } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
+import {
+  buildSmsHref,
+  buildWhatsAppHref,
+  cleanPhoneForTel,
+  startEmergencyAlarm,
+  stopEmergencyAlarm,
+} from "@/data/alertUtils";
 
 const COUNTDOWN_SECONDS = 10;
 
 export default function FallAlert() {
-  const { t, fallStatus, triggerFallAlertSent, resetToSafe } = useApp();
+  const {
+    lang,
+    t,
+    contacts,
+    fallStatus,
+    alarmPlaying,
+    stopAlarm,
+    getCurrentEmergencyMessage,
+    triggerFallAlertSent,
+    resetToSafe,
+  } = useApp();
+
   const [countdownActive, setCountdownActive] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(COUNTDOWN_SECONDS);
   const [outcome, setOutcome] = useState(null); // null | "cancelled" | "sent"
@@ -41,15 +63,21 @@ export default function FallAlert() {
     return () => window.clearTimeout(timer);
   }, [countdownActive, secondsLeft, triggerFallAlertSent]);
 
+  useEffect(() => {
+    return () => stopEmergencyAlarm();
+  }, []);
+
   const handleSimulateFall = () => {
     if (countdownActive) return;
     alertFiredRef.current = false;
     setOutcome(null);
     setSecondsLeft(COUNTDOWN_SECONDS);
     setCountdownActive(true);
+    startEmergencyAlarm();
   };
 
   const handleCancelFall = () => {
+    stopEmergencyAlarm();
     setCountdownActive(false);
     setSecondsLeft(COUNTDOWN_SECONDS);
     setOutcome("cancelled");
@@ -57,6 +85,7 @@ export default function FallAlert() {
   };
 
   const handleResetSafe = () => {
+    stopEmergencyAlarm();
     setCountdownActive(false);
     setSecondsLeft(COUNTDOWN_SECONDS);
     setOutcome(null);
@@ -64,6 +93,17 @@ export default function FallAlert() {
   };
 
   const progressPercent = (secondsLeft / COUNTDOWN_SECONDS) * 100;
+  const primaryContact =
+    contacts.find((c) => cleanPhoneForTel(c.phone).length > 4) || contacts[0] || null;
+  const primaryIsShortCode = primaryContact
+    ? cleanPhoneForTel(primaryContact.phone).length <= 4
+    : false;
+  const fallMessage = getCurrentEmergencyMessage("FALL DETECTED");
+  const primaryName =
+    primaryContact &&
+    (typeof primaryContact.name === "string"
+      ? primaryContact.name
+      : primaryContact.name?.[lang]);
 
   return (
     <div className="space-y-8">
@@ -126,7 +166,7 @@ export default function FallAlert() {
 
       {/* Main Status Card */}
       {outcome === "sent" || fallStatus === "detected" ? (
-        <div className="rounded-3xl border-2 border-brand-red bg-brand-redSoft p-6 sm:p-8">
+        <div className="space-y-5 rounded-3xl border-2 border-brand-red bg-brand-redSoft p-6 sm:p-8">
           <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
             <div className="flex items-start gap-4">
               <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-brand-red text-white">
@@ -137,19 +177,22 @@ export default function FallAlert() {
                   {t.fall.statusAlertSent}
                 </h2>
                 <p className="mt-2 text-lg text-slate-700">
-                  {t.fall.statusAlertSentDesc}
+                  {t.fall.fallDispatchHint}
                 </p>
               </div>
             </div>
 
             <div className="flex flex-wrap gap-3">
-              <Link
-                href="/emergency"
-                className="inline-flex items-center gap-2 rounded-2xl bg-brand-red px-6 py-4 text-xl font-bold text-white hover:bg-brand-redDark"
-              >
-                {t.fall.viewAlertLog}
-                <ArrowRight className="h-5 w-5" aria-hidden="true" />
-              </Link>
+              {alarmPlaying && (
+                <button
+                  type="button"
+                  onClick={stopAlarm}
+                  className="inline-flex items-center gap-2 rounded-2xl bg-brand-red px-5 py-4 text-lg font-bold text-white hover:bg-brand-redDark"
+                >
+                  <VolumeX className="h-5 w-5" aria-hidden="true" />
+                  {t.fall.soundOffLabel}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={handleResetSafe}
@@ -160,6 +203,49 @@ export default function FallAlert() {
               </button>
             </div>
           </div>
+
+          {/* One-Tap Immediate Family Notification Buttons */}
+          {primaryContact && (
+            <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-red-200 bg-white p-4">
+              <span className="text-lg font-bold text-slate-900">
+                {primaryName} ({primaryContact.phone}):
+              </span>
+              <a
+                href={`tel:${cleanPhoneForTel(primaryContact.phone)}`}
+                className="inline-flex items-center gap-2 rounded-xl bg-brand-green px-5 py-2.5 text-lg font-bold text-white hover:bg-brand-greenDark"
+              >
+                <Phone className="h-5 w-5" aria-hidden="true" />
+                {t.emergency.callBtn}
+              </a>
+              {!primaryIsShortCode && (
+                <>
+                  <a
+                    href={buildSmsHref(primaryContact.phone, fallMessage)}
+                    className="inline-flex items-center gap-2 rounded-xl border-2 border-brand-blue bg-brand-blueSoft px-5 py-2.5 text-lg font-bold text-brand-blue hover:bg-blue-100"
+                  >
+                    <MessageSquare className="h-5 w-5" aria-hidden="true" />
+                    {t.emergency.smsBtn}
+                  </a>
+                  <a
+                    href={buildWhatsAppHref(primaryContact.phone, fallMessage)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl border-2 border-green-300 bg-brand-greenSoft px-5 py-2.5 text-lg font-bold text-brand-greenDark hover:bg-green-100"
+                  >
+                    <Send className="h-5 w-5" aria-hidden="true" />
+                    {t.emergency.whatsappBtn}
+                  </a>
+                </>
+              )}
+              <Link
+                href="/emergency"
+                className="ml-auto inline-flex items-center gap-1.5 text-lg font-bold text-brand-red hover:underline"
+              >
+                {t.fall.viewAlertLog}
+                <ArrowRight className="h-5 w-5" aria-hidden="true" />
+              </Link>
+            </div>
+          )}
         </div>
       ) : (
         <div className="rounded-3xl border-2 border-green-200 bg-brand-greenSoft p-6 sm:p-8">
@@ -194,19 +280,6 @@ export default function FallAlert() {
               {t.fall.btnSimulate}
             </button>
           </div>
-        </div>
-      )}
-
-      {/* Simulate button also visible after alert sent for quick re-testing */}
-      {(outcome === "sent" || fallStatus === "detected") && (
-        <div>
-          <button
-            type="button"
-            onClick={handleSimulateFall}
-            className="rounded-2xl bg-brand-blue px-8 py-4 text-xl font-bold text-white shadow-sm hover:bg-brand-blueDark"
-          >
-            {t.fall.btnSimulate}
-          </button>
         </div>
       )}
 

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import {
   Heart,
   Activity,
@@ -12,19 +13,78 @@ import {
   MapPin,
   RefreshCw,
   ArrowRight,
+  Pencil,
+  CheckCircle2,
+  AlertCircle,
 } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
 import DashboardCard from "@/components/DashboardCard";
-import { ELDERLY_PROFILE } from "@/data/data";
 import {
   assessBloodPressure,
   assessHeartRate,
   assessSleep,
 } from "@/data/validation";
+import { validatePatientProfile } from "@/data/alertUtils";
 
 export default function DashboardPage() {
-  const { lang, t, vitals, demoUpdatedAt, loadNextDemoData, fallStatus, medicines } =
-    useApp();
+  const {
+    lang,
+    t,
+    vitals,
+    demoUpdatedAt,
+    loadNextDemoData,
+    patientProfile,
+    updatePatientProfile,
+    fallStatus,
+    medicines,
+  } = useApp();
+
+  const [editing, setEditing] = useState(false);
+  const [formName, setFormName] = useState("");
+  const [formAge, setFormAge] = useState("");
+  const [formLocation, setFormLocation] = useState("");
+  const [formBlood, setFormBlood] = useState("");
+  const [formNotes, setFormNotes] = useState("");
+  const [profileError, setProfileError] = useState("");
+  const [profileSaved, setProfileSaved] = useState(false);
+
+  const openEditor = () => {
+    setFormName(
+      typeof patientProfile.name === "string"
+        ? patientProfile.name
+        : patientProfile.name[lang]
+    );
+    setFormAge(String(patientProfile.age || ""));
+    setFormLocation(
+      typeof patientProfile.location === "string"
+        ? patientProfile.location
+        : patientProfile.location[lang]
+    );
+    setFormBlood(patientProfile.bloodGroup || "");
+    setFormNotes(patientProfile.medicalNotes || "");
+    setProfileError("");
+    setEditing(true);
+  };
+
+  const handleSaveProfile = (e) => {
+    e.preventDefault();
+    setProfileError("");
+    const check = validatePatientProfile({ name: formName, age: formAge });
+    if (!check.valid) {
+      setProfileError(t.dashboard.profileErrors[check.code]);
+      return;
+    }
+    updatePatientProfile({
+      name: formName.trim(),
+      age: Number(formAge),
+      location: formLocation.trim() || "Home",
+      bloodGroup: formBlood.trim(),
+      medicalNotes: formNotes.trim(),
+    });
+    setEditing(false);
+    setProfileSaved(true);
+    window.setTimeout(() => setProfileSaved(false), 4500);
+  };
 
   const takenCount = medicines.filter((m) => m.effectiveStatus === "taken").length;
   const missedCount = medicines.filter((m) => m.effectiveStatus === "missed").length;
@@ -68,6 +128,15 @@ export default function DashboardPage() {
     return map[level] || t.dashboard.statusNormal;
   };
 
+  const displayName =
+    typeof patientProfile.name === "string"
+      ? patientProfile.name
+      : patientProfile.name[lang];
+  const displayLocation =
+    typeof patientProfile.location === "string"
+      ? patientProfile.location
+      : patientProfile.location[lang];
+
   return (
     <div className="space-y-6">
       {/* Header + Try with Demo Data Button */}
@@ -89,6 +158,16 @@ export default function DashboardPage() {
         </button>
       </div>
 
+      {profileSaved && (
+        <div
+          role="status"
+          className="flex items-center gap-3 rounded-2xl border-2 border-green-200 bg-brand-greenSoft px-5 py-3.5 text-lg font-bold text-brand-greenDark"
+        >
+          <CheckCircle2 className="h-6 w-6 shrink-0" aria-hidden="true" />
+          <span>{t.dashboard.profileSavedMsg}</span>
+        </div>
+      )}
+
       {/* Feedback Banner for Demo Data Snapshot */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-blue-100 bg-brand-blueSoft px-5 py-2.5 text-base font-semibold text-brand-blueDark">
         <span>{vitals.label[lang]}</span>
@@ -99,43 +178,155 @@ export default function DashboardPage() {
         )}
       </div>
 
-      {/* Elderly Profile Card */}
+      {/* Editable Patient Profile Card */}
       <section className="rounded-3xl border-2 border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-          <img
-            src={ELDERLY_PROFILE.avatar}
-            alt={ELDERLY_PROFILE.name[lang]}
-            className="h-24 w-24 shrink-0 rounded-2xl border-2 border-blue-100 object-cover object-top sm:h-28 sm:w-28"
-          />
-          <div className="flex-1 space-y-2">
-            <span className="inline-block rounded-full bg-brand-blueSoft px-3.5 py-1 text-sm font-bold text-brand-blue">
-              {t.dashboard.demoBadge}
-            </span>
-            <h2 className="text-2xl font-extrabold text-slate-900 sm:text-3xl">
-              {ELDERLY_PROFILE.name[lang]}
-            </h2>
-            <div className="flex flex-wrap gap-x-6 gap-y-2 text-lg font-medium text-slate-700">
-              <span>
-                {t.dashboard.ageLabel}:{" "}
-                <strong className="text-slate-900">
-                  {ELDERLY_PROFILE.age} {t.dashboard.years}
-                </strong>
+        {!editing ? (
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+            <img
+              src={patientProfile.avatar}
+              alt={displayName}
+              className="h-24 w-24 shrink-0 rounded-2xl border-2 border-blue-100 object-cover object-top sm:h-28 sm:w-28"
+            />
+            <div className="flex-1 space-y-2">
+              <span className="inline-block rounded-full bg-brand-blueSoft px-3.5 py-1 text-sm font-bold text-brand-blue">
+                {t.dashboard.demoBadge}
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <MapPin className="h-5 w-5 text-brand-blue" aria-hidden="true" />
-                {t.dashboard.locationLabel}:{" "}
-                <strong className="text-slate-900">
-                  {ELDERLY_PROFILE.location[lang]}
-                </strong>
-              </span>
+              <h2 className="text-2xl font-extrabold text-slate-900 sm:text-3xl">
+                {displayName}
+              </h2>
+              <div className="flex flex-wrap gap-x-6 gap-y-2 text-lg font-medium text-slate-700">
+                <span>
+                  {t.dashboard.ageLabel}:{" "}
+                  <strong className="text-slate-900">
+                    {patientProfile.age} {t.dashboard.years}
+                  </strong>
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="h-5 w-5 text-brand-blue" aria-hidden="true" />
+                  {t.dashboard.locationLabel}:{" "}
+                  <strong className="text-slate-900">{displayLocation}</strong>
+                </span>
+                {patientProfile.bloodGroup && (
+                  <span>
+                    {t.dashboard.bloodGroupLabel}:{" "}
+                    <strong className="text-slate-900">
+                      {patientProfile.bloodGroup}
+                    </strong>
+                  </span>
+                )}
+              </div>
+              {patientProfile.medicalNotes && (
+                <p className="text-base text-slate-600">
+                  <strong>{t.dashboard.medicalNotesLabel}:</strong>{" "}
+                  {patientProfile.medicalNotes}
+                </p>
+              )}
             </div>
+            <button
+              type="button"
+              onClick={openEditor}
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl border-2 border-brand-blue bg-white px-5 py-3 text-lg font-bold text-brand-blue hover:bg-brand-blueSoft"
+            >
+              <Pencil className="h-5 w-5" aria-hidden="true" />
+              {t.dashboard.editProfileBtn}
+            </button>
           </div>
-        </div>
+        ) : (
+          <form noValidate onSubmit={handleSaveProfile} className="space-y-4">
+            <h2 className="text-2xl font-extrabold text-slate-900">
+              {t.dashboard.editProfileBtn}
+            </h2>
+            {profileError && (
+              <p
+                role="alert"
+                className="flex items-center gap-2 rounded-xl bg-brand-redSoft px-4 py-3 text-base font-bold text-brand-red"
+              >
+                <AlertCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
+                {profileError}
+              </p>
+            )}
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div>
+                <label className="mb-1 block text-sm font-bold text-slate-600">
+                  {t.dashboard.nameFieldLabel}
+                </label>
+                <input
+                  type="text"
+                  value={formName}
+                  onChange={(e) => setFormName(e.target.value)}
+                  className="w-full rounded-2xl border-2 border-slate-200 px-4 py-3 text-lg focus:border-brand-blue focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-sm font-bold text-slate-600">
+                  {t.dashboard.ageFieldLabel}
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  max={120}
+                  value={formAge}
+                  onChange={(e) => setFormAge(e.target.value)}
+                  className="w-full rounded-2xl border-2 border-slate-200 px-4 py-3 text-lg focus:border-brand-blue focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-sm font-bold text-slate-600">
+                  {t.dashboard.bloodGroupLabel}
+                </label>
+                <input
+                  type="text"
+                  value={formBlood}
+                  onChange={(e) => setFormBlood(e.target.value)}
+                  placeholder={t.dashboard.bloodGroupPlaceholder}
+                  className="w-full rounded-2xl border-2 border-slate-200 px-4 py-3 text-lg focus:border-brand-blue focus:outline-none"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="mb-1 block text-sm font-bold text-slate-600">
+                  {t.dashboard.addressFieldLabel}
+                </label>
+                <input
+                  type="text"
+                  value={formLocation}
+                  onChange={(e) => setFormLocation(e.target.value)}
+                  className="w-full rounded-2xl border-2 border-slate-200 px-4 py-3 text-lg focus:border-brand-blue focus:outline-none"
+                />
+              </div>
+              <div className="sm:col-span-2 lg:col-span-1">
+                <label className="mb-1 block text-sm font-bold text-slate-600">
+                  {t.dashboard.medicalNotesLabel}
+                </label>
+                <input
+                  type="text"
+                  value={formNotes}
+                  onChange={(e) => setFormNotes(e.target.value)}
+                  placeholder={t.dashboard.medicalNotesPlaceholder}
+                  className="w-full rounded-2xl border-2 border-slate-200 px-4 py-3 text-lg focus:border-brand-blue focus:outline-none"
+                />
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="submit"
+                className="rounded-2xl bg-brand-green px-6 py-3 text-lg font-bold text-white hover:bg-brand-greenDark"
+              >
+                {t.dashboard.saveProfileBtn}
+              </button>
+              <button
+                type="button"
+                onClick={() => setEditing(false)}
+                className="rounded-2xl border-2 border-slate-300 px-6 py-3 text-lg font-bold text-slate-800 hover:bg-slate-50"
+              >
+                {t.dashboard.cancelEditBtn}
+              </button>
+            </div>
+          </form>
+        )}
       </section>
 
       {/* Fall Status & Medicine Status Row */}
       <section className="grid gap-6 md:grid-cols-2">
-        {/* Fall Status Card */}
         <div
           className={`flex flex-col justify-between rounded-3xl border-2 p-6 shadow-sm sm:p-7 ${
             fallStatus === "detected"
@@ -190,7 +381,6 @@ export default function DashboardPage() {
           </Link>
         </div>
 
-        {/* Medicine Status Summary Card */}
         <div className="flex flex-col justify-between rounded-3xl border-2 border-slate-200 bg-white p-6 shadow-sm sm:p-7">
           <div>
             <div className="flex items-center justify-between gap-3">
