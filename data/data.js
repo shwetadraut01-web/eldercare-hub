@@ -1,15 +1,13 @@
 // ============================================================
 // ElderCare Hub - Demo Data, Fall Logic & EN/JP Translations
 // Pure JavaScript, no backend, no database, no login.
+// Preserves original ElderCare Hub features alongside new safety modules.
 // ============================================================
 
 export const PROJECT_LINKS = {
   repoUrl: "https://github.com/shwetadraut01-web/eldercare-hub",
-  // Replace these with your published URLs anytime:
   liveDemoUrl: "https://eldercare-orpin.vercel.app",
   videoUrl: "",
-  patentUrl: "",
-  paperUrl: "",
 };
 
 // Demo Elderly Profile & Vitals Snapshots (cycled by "Try with Demo Data")
@@ -121,7 +119,7 @@ export const INITIAL_MEDICINES = [
       ja: "血圧のお薬（降圧剤）",
     },
     dosage: { en: "1 tablet after breakfast", ja: "朝食後 1錠" },
-    status: "pending", // "pending" | "taken" | "missed"
+    status: "pending",
   },
   {
     id: "afternoon",
@@ -151,7 +149,7 @@ export const INITIAL_MEDICINES = [
   },
 ];
 
-// Daily Routine Checkboxes (Only the 5 requested items)
+// Daily Routine Checkboxes
 export const INITIAL_ROUTINE = [
   { id: "wake", label: { en: "Wake up", ja: "起床" }, time: "06:30", done: true },
   { id: "breakfast", label: { en: "Breakfast", ja: "朝食" }, time: "07:30", done: true },
@@ -159,6 +157,130 @@ export const INITIAL_ROUTINE = [
   { id: "medicine", label: { en: "Medicine", ja: "お薬" }, time: "08:00 / 13:00 / 20:00", done: false },
   { id: "sleep", label: { en: "Sleep", ja: "就寝" }, time: "21:30", done: false },
 ];
+
+// Existing Feature: Helper Booking Directory (preserved from original project, country-neutral)
+export const HELPER_CATEGORIES = [
+  { id: "all", label: { en: "All", ja: "すべて" } },
+  { id: "Cleaning", label: { en: "Cleaning", ja: "お掃除" } },
+  { id: "Grocery", label: { en: "Grocery", ja: "買い物" } },
+  { id: "Laundry", label: { en: "Laundry", ja: "洗濯" } },
+  { id: "Personal Care", label: { en: "Personal Care", ja: "生活介助" } },
+  { id: "Companionship", label: { en: "Companionship", ja: "見守り・話し相手" } },
+  { id: "Other", label: { en: "Other", ja: "その他" } },
+];
+
+export const HELPERS_DIRECTORY = [
+  {
+    id: "h-1",
+    name: { en: "Rohan Mehta", ja: "ロハン・メータ" },
+    service: "Cleaning",
+    area: { en: "Central District", ja: "中央エリア" },
+    rate: "$15 / hr",
+    rating: "4.7",
+  },
+  {
+    id: "h-2",
+    name: { en: "Anita Sharma", ja: "アニタ・シャルマ" },
+    service: "Grocery",
+    area: { en: "Westside", ja: "西エリア" },
+    rate: "$12 / hr",
+    rating: "4.9",
+  },
+  {
+    id: "h-3",
+    name: { en: "Sunil Rao", ja: "スニル・ラオ" },
+    service: "Laundry",
+    area: { en: "Northside", ja: "北エリア" },
+    rate: "$10 / hr",
+    rating: "4.5",
+  },
+  {
+    id: "h-4",
+    name: { en: "Kavita Patil", ja: "カビタ・パティル" },
+    service: "Personal Care",
+    area: { en: "City Center", ja: "市内中心部" },
+    rate: "$18 / hr",
+    rating: "4.8",
+  },
+  {
+    id: "h-5",
+    name: { en: "Rajesh Kulkarni", ja: "ラジェシュ・クルカルニ" },
+    service: "Companionship",
+    area: { en: "South District", ja: "南エリア" },
+    rate: "$14 / hr",
+    rating: "4.6",
+  },
+  {
+    id: "h-6",
+    name: { en: "Sneha Joshi", ja: "スネハ・ジョシ" },
+    service: "Other",
+    area: { en: "Eastside", ja: "東エリア" },
+    rate: "$11 / hr",
+    rating: "4.4",
+  },
+];
+
+// Existing Feature: Medicine Identification Sample Metadata (from original app.py)
+export const SAMPLE_MEDICINE_INFO = {
+  name: { en: "Paracetamol", ja: "パラセタモール（アセトアミノフェン）" },
+  dosage: { en: "500 mg (typical adult tablet)", ja: "500 mg（一般的な成人用錠剤）" },
+  usage: {
+    en: ["Pain relief", "Fever reduction", "Mild cold and flu relief"],
+    ja: ["痛みの緩和", "解熱", "軽い風邪症状の緩和"],
+  },
+  sideEffects: {
+    en: ["Rash (rare)", "Nausea", "Upset stomach"],
+    ja: ["発疹（まれ）", "吐き気", "胃の不快感"],
+  },
+  benefits: {
+    en: ["Gentle on the stomach for most adults", "Reduces fever effectively", "Widely available"],
+    ja: ["多くの成人にとって胃への負担が少ない", "発熱を穏やかに下げる", "広く利用可能"],
+  },
+  summary: {
+    en: "Demo reference only. Always confirm medicine names and dosages with a doctor or pharmacist.",
+    ja: "デモ用の参考情報です。お薬の名前や用量は必ず医師または薬剤師にご確認ください。",
+  },
+};
+
+// Existing Feature: Safe Client-Side Medical Assistant Q&A Responses
+export function getAssistantReply(question, lang) {
+  const q = (question || "").toLowerCase();
+
+  if (q.includes("fever") || q.includes("temp") || q.includes("熱") || q.includes("発熱")) {
+    return lang === "ja"
+      ? "発熱がある場合は、まず水分を十分に摂り、静かに休んでください。体温が38.5℃以上続く場合や息苦しさがある場合は、速やかに医師にご相談ください。"
+      : "If you have a fever, drink plenty of fluids and rest in a comfortable room. If the temperature stays high or you feel short of breath, please contact a doctor right away.";
+  }
+  if (q.includes("blood pressure") || q.includes("bp") || q.includes("血圧")) {
+    return lang === "ja"
+      ? "血圧を測る前は5分ほど静かに座って深呼吸してください。高い数値が続く場合や、めまい・頭痛がある場合は医療機関にご相談ください。"
+      : "Rest quietly for 5 minutes before checking blood pressure. If readings stay elevated or you notice dizziness or chest pain, consult a healthcare professional.";
+  }
+  if (q.includes("dizzy") || q.includes("fall") || q.includes("めまい") || q.includes("転倒")) {
+    return lang === "ja"
+      ? "めまいを感じたらすぐに座るか横になり、急に立ち上がらないでください。転倒しそうな時や緊急時は「緊急SOS」ページをご利用ください。"
+      : "If you feel dizzy, sit or lie down right away and avoid standing up quickly. If you need urgent help, open the Emergency SOS page immediately.";
+  }
+  if (q.includes("sleep") || q.includes("tired") || q.includes("睡眠") || q.includes("眠")) {
+    return lang === "ja"
+      ? "毎日同じ時間に起きて朝の光を浴びると、夜の眠りが整いやすくなります。強い不眠が続く場合は主治医にご相談ください。"
+      : "Waking up at a steady time and getting morning daylight helps improve sleep quality. If sleeplessness continues for weeks, speak with your doctor.";
+  }
+  if (q.includes("water") || q.includes("drink") || q.includes("水分") || q.includes("水")) {
+    return lang === "ja"
+      ? "のどが渇く前に、こまめにコップ1杯のお水やお茶を摂るのがおすすめです。心臓や腎臓の持病がある方は医師の指示量に従ってください。"
+      : "Take small sips of water throughout the day even before feeling thirsty. If you have heart or kidney conditions, follow your doctor's fluid guidance.";
+  }
+  if (q.includes("medicine") || q.includes("pill") || q.includes("dose") || q.includes("薬")) {
+    return lang === "ja"
+      ? "お薬は「お薬・日課」ページで朝・昼・夜ごとに記録できます。飲み忘れた場合に2回分まとめて飲むのは避け、薬剤師または医師にご確認ください。"
+      : "You can track morning, afternoon, and night doses on the Medicine page. Never double up a missed dose without checking with your doctor or pharmacist.";
+  }
+
+  return lang === "ja"
+    ? "ご質問ありがとうございます。一般的な健康情報のご案内のみ可能です（診断はできません）。発熱・血圧・めまい・睡眠・水分補給・お薬についてお気軽にご質問ください。症状が強い場合は必ず医師にご相談ください。"
+    : "Thank you for asking! I can share simple general health guidance (not a medical diagnosis). Try asking about fever, blood pressure, dizziness, sleep, hydration, or medicine reminders. Always consult a doctor for urgent symptoms.";
+}
 
 // ============================================================
 // Real-World Fall Detection Logic (Accelerometer Algorithm)
@@ -213,24 +335,25 @@ function detectFall({ suddenDropDetected, tiltAngleDegrees, noMovementSeconds })
 export const TRANSLATIONS = {
   en: {
     brand: "ElderCare Hub",
-    brandTagline: "Global Senior Safety Platform",
+    brandTagline: "Global Senior Safety & Care",
     nav: {
       home: "Home",
       dashboard: "Dashboard",
       fall: "Fall Detection",
       emergency: "Emergency",
       medicine: "Medicine",
+      helpers: "Helpers",
+      assistant: "Assistant",
     },
     footer: {
-      text: "ElderCare Hub — Demo Mode with sample data only. No login or backend required.",
-      patentNote: "Patent Published: ElderCare Fall Detection System",
-      author: "Author: Shweta Draut",
+      text: "ElderCare Hub — Demo Mode with sample data only. Original project modules are preserved in the repository.",
+      authors: "Authors: Shreya Raut, Shweta Raut, Mrunali Kulkarni, Atharva Jadhao",
     },
     home: {
       badge: "Built for Seniors & Families Worldwide",
       title: "ElderCare Hub - Safety for Elderly, Peace for Family.",
       subtitle:
-        "A calm, easy-to-read fall detection, SOS alert, medicine reminder, and health monitoring hub designed for seniors and families everywhere.",
+        "A calm, easy-to-read platform combining your existing helper booking, medical assistant, and reminders with new fall detection, SOS alerts, and live health monitoring.",
       btnDashboard: "Live Dashboard",
       btnSimulateFall: "Simulate Fall",
       btnWatchVideo: "Watch Video",
@@ -244,27 +367,56 @@ export const TRANSLATIONS = {
       globalStatLabel: "people globally will be aged 60 or older by 2030 (WHO)",
       globalDesc:
         "Independent senior living is growing in every region—by 2050, more than 2.1 billion people worldwide will be aged 60 and over. ElderCare Hub combines multilingual support (EN / JP), large 18px+ text, 20px+ buttons, and instant fall alerts so families anywhere can stay reassured every day.",
-      researchTitle: "Patent & Research Paper",
-      researchSubtitle: "Backed by published innovation in accessible fall detection.",
-      patentTitle: "Patent Published",
-      patentDesc: "ElderCare Fall Detection System — Sudden drop, tilt angle, and inactivity detection workflow.",
-      patentBtn: "View Patent Details",
-      paperTitle: "Research Paper",
-      paperDesc: "Technical study on non-intrusive elderly fall detection and fast family notification design.",
-      paperBtn: "View Paper Details",
+      featuresTitle: "Platform Features (Existing + New)",
+      featuresSubtitle:
+        "All original ElderCare Hub features are kept intact alongside the new safety modules.",
+      newBadge: "New Feature",
+      existingBadge: "Existing Feature",
+      featureCards: [
+        {
+          href: "/dashboard",
+          badge: "new",
+          title: "Live Health Dashboard",
+          desc: "Heart rate, blood pressure, steps, sleep, fall status, and medicine summary with demo data.",
+        },
+        {
+          href: "/fall-detection",
+          badge: "new",
+          title: "Fall Detection (10s Countdown)",
+          desc: "Red emergency alert screen with cancel option and automatic family/hospital notification.",
+        },
+        {
+          href: "/emergency",
+          badge: "new",
+          title: "SOS Button & Alert Log",
+          desc: "One-tap immediate SOS alert with emergency contact calling and live alert history.",
+        },
+        {
+          href: "/medicine",
+          badge: "existing",
+          title: "Medicine & Daily Routine",
+          desc: "Morning, afternoon, and night tracking with automatic overdue red Missed alerts and checkboxes.",
+        },
+        {
+          href: "/helpers",
+          badge: "existing",
+          title: "Helper Booking System",
+          desc: "Browse, filter, search, and book trusted household helpers and view My Bookings.",
+        },
+        {
+          href: "/assistant",
+          badge: "existing",
+          title: "AI Medical Assistant",
+          desc: "Simple health Q&A chatbot, medicine identification preview, prescription workflow, and custom reminders.",
+        },
+      ],
+      openFeature: "Open",
       videoModalTitle: "ElderCare Hub — Demo Walkthrough",
       videoModalDesc:
         "Preview how our 4-step fall detection and instant SOS flow protects seniors living alone.",
       videoNotLinked:
         "Demo video link can be added in data/data.js (PROJECT_LINKS.videoUrl). Here is the exact 4-step flow demonstrated in the live app:",
-      openExternal: "Open Link",
       close: "Close",
-      patentModalTitle: "Patent Published — ElderCare Fall Detection System",
-      patentModalBody:
-        "This system detects potential falls by combining three smartphone or smartwatch accelerometer signals: (1) Sudden Drop, (2) Tilt greater than 70 degrees, and (3) No Movement for 10 seconds. It triggers a 10-second cancel countdown before notifying family and the nearest hospital. Add the official publication URL in data/data.js (PROJECT_LINKS.patentUrl).",
-      paperModalTitle: "Research Paper — ElderCare Hub",
-      paperModalBody:
-        "Our research focuses on simple, elderly-friendly UX paired with rapid fall response and low false-alarm rates for ageing communities around the world. Add the official paper URL in data/data.js (PROJECT_LINKS.paperUrl).",
     },
     dashboard: {
       title: "Live Health Dashboard",
@@ -365,6 +517,55 @@ export const TRANSLATIONS = {
       completedLabel: "completed",
       scheduledAt: "Scheduled",
     },
+    helpers: {
+      title: "Helper Booking System",
+      subtitle: "Browse trusted household helpers, filter by service, and manage your bookings.",
+      searchPlaceholder: "Search by name or area...",
+      bookBtn: "Book Helper",
+      bookedMsg: "Booking confirmed for",
+      noResults: "No helpers match your search.",
+      myBookingsTitle: "My Bookings",
+      noBookings: "No bookings yet. Choose a helper above to book.",
+      cancelBtn: "Cancel",
+      ratingLabel: "Rating",
+      dateLabel: "Preferred Date",
+      timeLabel: "Preferred Time",
+    },
+    assistant: {
+      title: "Medical Assistant & Reminders",
+      subtitle: "Preserved original assistant features: AI health Q&A, medicine info, prescription preview, and custom reminders.",
+      chatTitle: "AI Medical Chatbot",
+      chatSubtitle: "Ask simple health questions in easy language (demo guidance only, not a diagnosis).",
+      chatPlaceholder: "e.g., What should I do for a fever?",
+      sendBtn: "Send",
+      quickPrompts: [
+        "Fever care",
+        "Blood pressure tips",
+        "Feeling dizzy",
+        "Better sleep",
+      ],
+      medIdTitle: "Medicine Identification",
+      medIdDesc: "Upload a medicine photo to preview details. (Demo displays Paracetamol reference; full CNN backend model is preserved in MediVision-main/app.py.)",
+      uploadLabel: "Upload Medicine Photo",
+      sampleBtn: "Show Sample (Paracetamol)",
+      usageLabel: "Uses",
+      benefitsLabel: "Benefits",
+      sideEffectsLabel: "Possible Side Effects",
+      dosageLabel: "Dosage",
+      prescriptionTitle: "Prescription Analyzer",
+      prescriptionDesc: "Upload a prescription image to preview the digital checklist workflow. (Full CNN + OCR Streamlit script is preserved in MediVision-main/app2.py.)",
+      uploadPrescriptionLabel: "Upload Prescription Photo",
+      prescriptionPreviewNote: "Preview ready! Connect the preserved Python OCR module (MediVision-main/app2.py) for live handwriting extraction.",
+      reminderTitle: "Custom Medicine Reminders",
+      reminderTextLabel: "Reminder",
+      reminderTextPlaceholder: "e.g., Take evening tablet",
+      reminderDateLabel: "Date",
+      reminderTimeLabel: "Time",
+      addReminderBtn: "Set Reminder",
+      savedRemindersTitle: "Saved Reminders",
+      noReminders: "No custom reminders added yet.",
+      deleteBtn: "Remove",
+    },
   },
   ja: {
     brand: "ElderCare Hub",
@@ -375,17 +576,18 @@ export const TRANSLATIONS = {
       fall: "転倒検知",
       emergency: "緊急SOS",
       medicine: "お薬・日課",
+      helpers: "ヘルパー予約",
+      assistant: "医療アシスタント",
     },
     footer: {
-      text: "ElderCare Hub — デモデータのみを使用しています。ログインやサーバー接続は不要です。",
-      patentNote: "特許公開済：ElderCare 転倒検知システム",
-      author: "制作者：Shweta Draut",
+      text: "ElderCare Hub — デモデータを使用しています。元のプロジェクト機能もリポジトリ内に保持されています。",
+      authors: "制作チーム：Shreya Raut, Shweta Raut, Mrunali Kulkarni, Atharva Jadhao",
     },
     home: {
       badge: "世界中の高齢者とご家族のために設計",
       title: "ElderCare Hub - 高齢者の安全と、ご家族の安心を。",
       subtitle:
-        "大きな文字と分かりやすい操作で、転倒検知・緊急SOS・お薬リマインダー・健康見守りをひとつにまとめた高齢者向けプラットフォームです。",
+        "従来のヘルパー予約・医療アシスタント・リマインダー機能はそのままに、転倒検知・緊急SOS・健康見守りを追加した分かりやすいプラットフォームです。",
       btnDashboard: "ライブダッシュボード",
       btnSimulateFall: "転倒シミュレーション",
       btnWatchVideo: "紹介動画を見る",
@@ -399,27 +601,56 @@ export const TRANSLATIONS = {
       globalStatLabel: "2030年に世界の60歳以上の割合が到達見込み（WHO）",
       globalDesc:
         "高齢者の自立した暮らしは世界中のすべての国・地域で広がっており、2050年には60歳以上が21億人に達すると予測されています。ElderCare Hubは多言語対応（EN / JP）、18px以上の大きな文字、20px以上の押しやすいボタン、迅速な転倒通知で毎日の安心を支えます。",
-      researchTitle: "特許・研究論文",
-      researchSubtitle: "誰もが使いやすい転倒検知技術として公開されています。",
-      patentTitle: "特許公開済",
-      patentDesc: "ElderCare 転倒検知システム（急な落下・70度以上の傾き・10秒間の無動作検知）。",
-      patentBtn: "特許の詳細を見る",
-      paperTitle: "研究論文",
-      paperDesc: "高齢者向け非侵襲的な転倒検知と迅速なご家族通知システムに関する研究。",
-      paperBtn: "論文の詳細を見る",
+      featuresTitle: "プラットフォーム機能（既存＋新機能）",
+      featuresSubtitle:
+        "これまでのElderCare Hubの機能をすべて残したまま、新しい安全機能を追加しました。",
+      newBadge: "新機能",
+      existingBadge: "既存機能",
+      featureCards: [
+        {
+          href: "/dashboard",
+          badge: "new",
+          title: "健康ダッシュボード",
+          desc: "心拍数・血圧・歩数・睡眠・転倒ステータス・お薬状況をデモデータで確認できます。",
+        },
+        {
+          href: "/fall-detection",
+          badge: "new",
+          title: "転倒検知（10秒カウントダウン）",
+          desc: "赤い緊急画面でキャンセル確認を行い、応答がない場合はご家族と病院へ通知します。",
+        },
+        {
+          href: "/emergency",
+          badge: "new",
+          title: "緊急SOSボタン・履歴",
+          desc: "カウントダウンなしで即時通知し、緊急連絡先への発信とアラート履歴を確認できます。",
+        },
+        {
+          href: "/medicine",
+          badge: "existing",
+          title: "お薬・毎日の日課",
+          desc: "朝・昼・夜のお薬を管理し、未服用で時刻を過ぎた場合は赤色で「飲み忘れ」を表示します。",
+        },
+        {
+          href: "/helpers",
+          badge: "existing",
+          title: "ヘルパー予約システム",
+          desc: "家事・介助ヘルパーをサービス別・キーワードで検索し、予約と予約確認ができます。",
+        },
+        {
+          href: "/assistant",
+          badge: "existing",
+          title: "AI医療アシスタント",
+          desc: "健康Q&Aチャットボット、お薬情報プレビュー、処方箋プレビュー、カスタムリマインダー。",
+        },
+      ],
+      openFeature: "開く",
       videoModalTitle: "ElderCare Hub — デモ紹介",
       videoModalDesc:
         "4ステップの転倒検知と即時SOS通知が、一人暮らしの高齢者をどのように守るか確認できます。",
       videoNotLinked:
         "紹介動画のURLは data/data.js（PROJECT_LINKS.videoUrl）に設定できます。以下が本アプリで体験できる4ステップです。",
-      openExternal: "リンクを開く",
       close: "閉じる",
-      patentModalTitle: "特許公開済 — ElderCare 転倒検知システム",
-      patentModalBody:
-        "スマートフォンやスマートウォッチの加速度センサーから、(1)急な落下、(2)70度以上の傾き、(3)10秒間の無動作の3条件を組み合わせて転倒を判定し、10秒間のキャンセル確認後にご家族と最寄りの病院へ通知します。公式URLは data/data.js（PROJECT_LINKS.patentUrl）に設定できます。",
-      paperModalTitle: "研究論文 — ElderCare Hub",
-      paperModalBody:
-        "世界中の高齢化社会を見据え、誤報を抑えながら迅速に通知できる高齢者フレンドリーな設計をまとめた研究です。公式URLは data/data.js（PROJECT_LINKS.paperUrl）に設定できます。",
     },
     dashboard: {
       title: "健康ダッシュボード",
@@ -519,6 +750,50 @@ export const TRANSLATIONS = {
       routineSubtitle: "終わった項目にチェックを入れてください。",
       completedLabel: "件完了",
       scheduledAt: "予定時刻",
+    },
+    helpers: {
+      title: "ヘルパー予約システム",
+      subtitle: "信頼できる生活支援ヘルパーを検索・絞り込みして予約できます。",
+      searchPlaceholder: "名前またはエリアで検索...",
+      bookBtn: "予約する",
+      bookedMsg: "予約が完了しました：",
+      noResults: "条件に一致するヘルパーが見つかりません。",
+      myBookingsTitle: "予約一覧",
+      noBookings: "まだ予約はありません。上からヘルパーを選択してください。",
+      cancelBtn: "キャンセル",
+      ratingLabel: "評価",
+      dateLabel: "希望日",
+      timeLabel: "希望時間",
+    },
+    assistant: {
+      title: "医療アシスタント・リマインダー",
+      subtitle: "既存機能：AI健康チャットボット、お薬情報、処方箋プレビュー、カスタムリマインダー。",
+      chatTitle: "AI医療チャットボット",
+      chatSubtitle: "分かりやすい言葉で一般的な健康相談ができます（診断ではありません）。",
+      chatPlaceholder: "例：熱がある時はどうすればよいですか？",
+      sendBtn: "送信",
+      quickPrompts: ["発熱時の対処", "血圧のコツ", "めまいがする", "よく眠るには"],
+      medIdTitle: "お薬識別プレビュー",
+      medIdDesc: "写真をアップロードするとお薬情報をプレビューできます（完全なCNNモデルは MediVision-main/app.py に保持されています）。",
+      uploadLabel: "お薬の写真を選択",
+      sampleBtn: "サンプルを表示（パラセタモール）",
+      usageLabel: "主な用途",
+      benefitsLabel: "特徴",
+      sideEffectsLabel: "考えられる副作用",
+      dosageLabel: "用量",
+      prescriptionTitle: "処方箋アナライザー",
+      prescriptionDesc: "処方箋の画像をアップロードして確認フローを体験できます（完全なCNN+OCRスクリプトは MediVision-main/app2.py に保持されています）。",
+      uploadPrescriptionLabel: "処方箋の写真を選択",
+      prescriptionPreviewNote: "プレビュー準備完了。手書きOCRを実行するには保存済みの Python モジュール（MediVision-main/app2.py）を接続してください。",
+      reminderTitle: "カスタムお薬リマインダー",
+      reminderTextLabel: "内容",
+      reminderTextPlaceholder: "例：夕食後のお薬を飲む",
+      reminderDateLabel: "日付",
+      reminderTimeLabel: "時刻",
+      addReminderBtn: "リマインダーを追加",
+      savedRemindersTitle: "登録済みリマインダー",
+      noReminders: "まだリマインダーは登録されていません。",
+      deleteBtn: "削除",
     },
   },
 };

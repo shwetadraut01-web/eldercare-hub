@@ -8,26 +8,37 @@ import {
   PlayCircle,
   ShieldCheck,
   Clock,
-  FileText,
-  Award,
   X,
-  ExternalLink,
   CheckCircle2,
   MapPin,
+  ArrowRight,
+  Users,
+  MessageSquareHeart,
+  Pill,
+  PhoneCall,
 } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
 import { ELDERLY_PROFILE, PROJECT_LINKS } from "@/data/data";
 
+const CARD_ICONS = [
+  Activity,
+  AlertTriangle,
+  PhoneCall,
+  Pill,
+  Users,
+  MessageSquareHeart,
+];
+
 export default function HomePage() {
   const { lang, t, fallStatus } = useApp();
-  const [modal, setModal] = useState(null); // null | "video" | "patent" | "paper"
+  const [videoModalOpen, setVideoModalOpen] = useState(false);
 
-  const openLinkOrModal = (type, url) => {
-    if (url && url.trim().length > 0) {
-      window.open(url, "_blank", "noopener,noreferrer");
+  const handleWatchVideo = () => {
+    if (PROJECT_LINKS.videoUrl && PROJECT_LINKS.videoUrl.trim().length > 0) {
+      window.open(PROJECT_LINKS.videoUrl, "_blank", "noopener,noreferrer");
       return;
     }
-    setModal(type);
+    setVideoModalOpen(true);
   };
 
   return (
@@ -68,7 +79,7 @@ export default function HomePage() {
 
             <button
               type="button"
-              onClick={() => openLinkOrModal("video", PROJECT_LINKS.videoUrl)}
+              onClick={handleWatchVideo}
               className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl border-2 border-brand-blue bg-white px-5 py-4 text-xl font-bold text-brand-blue transition-colors hover:bg-brand-blueSoft"
             >
               <PlayCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
@@ -173,62 +184,65 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Patent + Paper Link Section */}
+      {/* Platform Features Section (Existing + New) */}
       <section className="space-y-6">
         <div>
           <h2 className="text-3xl font-extrabold text-slate-900">
-            {t.home.researchTitle}
+            {t.home.featuresTitle}
           </h2>
           <p className="mt-2 text-xl text-slate-600">
-            {t.home.researchSubtitle}
+            {t.home.featuresSubtitle}
           </p>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-2">
-          <div className="flex flex-col justify-between rounded-3xl border-2 border-slate-200 bg-white p-7 shadow-sm">
-            <div>
-              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-blueSoft text-brand-blue">
-                <Award className="h-6 w-6" aria-hidden="true" />
-              </span>
-              <h3 className="mt-4 text-2xl font-bold text-slate-900">
-                {t.home.patentTitle}
-              </h3>
-              <p className="mt-2 text-lg text-slate-600">{t.home.patentDesc}</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => openLinkOrModal("patent", PROJECT_LINKS.patentUrl)}
-              className="mt-6 inline-flex w-fit items-center gap-2 rounded-2xl bg-brand-blue px-6 py-3.5 text-xl font-bold text-white hover:bg-brand-blueDark"
-            >
-              {t.home.patentBtn}
-              <ExternalLink className="h-5 w-5" aria-hidden="true" />
-            </button>
-          </div>
-
-          <div className="flex flex-col justify-between rounded-3xl border-2 border-slate-200 bg-white p-7 shadow-sm">
-            <div>
-              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-greenSoft text-brand-green">
-                <FileText className="h-6 w-6" aria-hidden="true" />
-              </span>
-              <h3 className="mt-4 text-2xl font-bold text-slate-900">
-                {t.home.paperTitle}
-              </h3>
-              <p className="mt-2 text-lg text-slate-600">{t.home.paperDesc}</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => openLinkOrModal("paper", PROJECT_LINKS.paperUrl)}
-              className="mt-6 inline-flex w-fit items-center gap-2 rounded-2xl bg-brand-green px-6 py-3.5 text-xl font-bold text-white hover:bg-brand-greenDark"
-            >
-              {t.home.paperBtn}
-              <ExternalLink className="h-5 w-5" aria-hidden="true" />
-            </button>
-          </div>
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {t.home.featureCards.map((card, idx) => {
+            const Icon = CARD_ICONS[idx] || ShieldCheck;
+            const isNew = card.badge === "new";
+            return (
+              <Link
+                key={card.href}
+                href={card.href}
+                className="group flex flex-col justify-between rounded-3xl border-2 border-slate-200 bg-white p-6 shadow-sm transition-colors hover:border-brand-blue"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`flex h-12 w-12 items-center justify-center rounded-xl ${
+                        isNew
+                          ? "bg-brand-blueSoft text-brand-blue"
+                          : "bg-brand-greenSoft text-brand-green"
+                      }`}
+                    >
+                      <Icon className="h-6 w-6" aria-hidden="true" />
+                    </span>
+                    <span
+                      className={`rounded-full px-3 py-1 text-sm font-bold ${
+                        isNew
+                          ? "bg-brand-blueSoft text-brand-blue"
+                          : "bg-brand-greenSoft text-brand-greenDark"
+                      }`}
+                    >
+                      {isNew ? t.home.newBadge : t.home.existingBadge}
+                    </span>
+                  </div>
+                  <h3 className="mt-4 text-xl font-extrabold text-slate-900">
+                    {card.title}
+                  </h3>
+                  <p className="mt-2 text-base text-slate-600">{card.desc}</p>
+                </div>
+                <span className="mt-5 inline-flex items-center gap-1.5 text-base font-bold text-brand-blue group-hover:underline">
+                  {t.home.openFeature}
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </span>
+              </Link>
+            );
+          })}
         </div>
       </section>
 
-      {/* Clean Info Modal for Video / Patent / Paper when URL is not yet set */}
-      {modal && (
+      {/* Clean Info Modal for Demo Video */}
+      {videoModalOpen && (
         <div
           role="dialog"
           aria-modal="true"
@@ -237,15 +251,11 @@ export default function HomePage() {
           <div className="w-full max-w-2xl rounded-3xl bg-white p-7 shadow-2xl sm:p-8">
             <div className="flex items-start justify-between gap-4">
               <h3 className="text-2xl font-extrabold text-slate-900">
-                {modal === "video"
-                  ? t.home.videoModalTitle
-                  : modal === "patent"
-                    ? t.home.patentModalTitle
-                    : t.home.paperModalTitle}
+                {t.home.videoModalTitle}
               </h3>
               <button
                 type="button"
-                onClick={() => setModal(null)}
+                onClick={() => setVideoModalOpen(false)}
                 aria-label={t.home.close}
                 className="rounded-xl p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
               >
@@ -253,71 +263,41 @@ export default function HomePage() {
               </button>
             </div>
 
-            {modal === "video" ? (
-              <div className="mt-4 space-y-5">
-                <p className="text-lg text-slate-600">{t.home.videoModalDesc}</p>
-                <p className="rounded-2xl bg-brand-blueSoft p-4 text-base font-medium text-brand-blueDark">
-                  {t.home.videoNotLinked}
-                </p>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {t.fall.steps.map((step) => (
-                    <div
-                      key={step.num}
-                      className="rounded-2xl border border-slate-200 bg-slate-50 p-4"
-                    >
-                      <span className="text-base font-bold text-brand-blue">
-                        {step.num}. {step.title}
-                      </span>
-                      <p className="mt-1 text-base text-slate-600">
-                        {step.desc}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-                <div className="flex flex-wrap gap-3 pt-2">
-                  <Link
-                    href="/fall-detection"
-                    onClick={() => setModal(null)}
-                    className="rounded-2xl bg-brand-red px-6 py-3.5 text-xl font-bold text-white hover:bg-brand-redDark"
+            <div className="mt-4 space-y-5">
+              <p className="text-lg text-slate-600">{t.home.videoModalDesc}</p>
+              <p className="rounded-2xl bg-brand-blueSoft p-4 text-base font-medium text-brand-blueDark">
+                {t.home.videoNotLinked}
+              </p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {t.fall.steps.map((step) => (
+                  <div
+                    key={step.num}
+                    className="rounded-2xl border border-slate-200 bg-slate-50 p-4"
                   >
-                    {t.home.btnSimulateFall}
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => setModal(null)}
-                    className="rounded-2xl border-2 border-slate-300 px-6 py-3.5 text-xl font-bold text-slate-800 hover:bg-slate-50"
-                  >
-                    {t.home.close}
-                  </button>
-                </div>
+                    <span className="text-base font-bold text-brand-blue">
+                      {step.num}. {step.title}
+                    </span>
+                    <p className="mt-1 text-base text-slate-600">{step.desc}</p>
+                  </div>
+                ))}
               </div>
-            ) : (
-              <div className="mt-4 space-y-5">
-                <p className="text-lg leading-relaxed text-slate-700">
-                  {modal === "patent"
-                    ? t.home.patentModalBody
-                    : t.home.paperModalBody}
-                </p>
-                <div className="flex flex-wrap gap-3 pt-2">
-                  <a
-                    href={PROJECT_LINKS.repoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-2xl bg-brand-blue px-6 py-3.5 text-xl font-bold text-white hover:bg-brand-blueDark"
-                  >
-                    GitHub Repository
-                    <ExternalLink className="h-5 w-5" aria-hidden="true" />
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => setModal(null)}
-                    className="rounded-2xl border-2 border-slate-300 px-6 py-3.5 text-xl font-bold text-slate-800 hover:bg-slate-50"
-                  >
-                    {t.home.close}
-                  </button>
-                </div>
+              <div className="flex flex-wrap gap-3 pt-2">
+                <Link
+                  href="/fall-detection"
+                  onClick={() => setVideoModalOpen(false)}
+                  className="rounded-2xl bg-brand-red px-6 py-3.5 text-xl font-bold text-white hover:bg-brand-redDark"
+                >
+                  {t.home.btnSimulateFall}
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setVideoModalOpen(false)}
+                  className="rounded-2xl border-2 border-slate-300 px-6 py-3.5 text-xl font-bold text-slate-800 hover:bg-slate-50"
+                >
+                  {t.home.close}
+                </button>
               </div>
-            )}
+            </div>
           </div>
         </div>
       )}

@@ -17,6 +17,8 @@ export default function Navbar() {
     { href: "/fall-detection", label: t.nav.fall },
     { href: "/emergency", label: t.nav.emergency },
     { href: "/medicine", label: t.nav.medicine },
+    { href: "/helpers", label: t.nav.helpers },
+    { href: "/assistant", label: t.nav.assistant },
   ];
 
   const isActive = (href) =>
@@ -24,7 +26,7 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
         {/* Brand */}
         <Link
           href="/"
@@ -50,7 +52,7 @@ export default function Navbar() {
         {/* Desktop Nav */}
         <nav
           aria-label="Main navigation"
-          className="hidden items-center gap-1 lg:flex"
+          className="hidden items-center gap-0.5 xl:flex"
         >
           {links.map((item) => {
             const active = isActive(item.href);
@@ -59,7 +61,7 @@ export default function Navbar() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`rounded-xl px-3.5 py-2.5 text-base font-semibold transition-colors ${
+                className={`whitespace-nowrap rounded-xl px-2.5 py-2 text-sm font-semibold transition-colors ${
                   active
                     ? isEmergency
                       ? "bg-brand-red text-white"
@@ -76,7 +78,7 @@ export default function Navbar() {
         </nav>
 
         {/* Right Controls: EN | JP Toggle + Mobile Menu */}
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <div
             role="group"
             aria-label="Language toggle"
@@ -113,18 +115,18 @@ export default function Navbar() {
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-label="Toggle navigation menu"
             aria-expanded={menuOpen}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 lg:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 xl:hidden"
           >
             {menuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Dropdown Nav */}
+      {/* Mobile / Tablet Dropdown Nav */}
       {menuOpen && (
         <nav
           aria-label="Mobile navigation"
-          className="border-t border-slate-200 bg-white px-4 pb-4 pt-2 lg:hidden"
+          className="border-t border-slate-200 bg-white px-4 pb-4 pt-2 xl:hidden"
         >
           <div className="flex flex-col gap-1.5">
             {links.map((item) => {

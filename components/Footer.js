@@ -11,10 +11,9 @@ export default function Footer() {
       <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-base text-slate-600 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div>
           <p className="font-semibold text-slate-800">{t.footer.text}</p>
-          <p className="mt-1 text-slate-600">{t.footer.patentNote}</p>
+          <p className="mt-1 text-slate-600">{t.footer.authors}</p>
         </div>
         <div className="flex flex-wrap items-center gap-4 text-base font-medium">
-          <span>{t.footer.author}</span>
           <a
             href={PROJECT_LINKS.repoUrl}
             target="_blank"

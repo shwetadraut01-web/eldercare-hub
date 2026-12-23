@@ -40,6 +40,8 @@ export function AppProvider({ children }) {
   const [alertLog, setAlertLog] = useState(INITIAL_ALERT_LOG);
   const [medicines, setMedicines] = useState(INITIAL_MEDICINES);
   const [routine, setRoutine] = useState(INITIAL_ROUTINE);
+  const [bookings, setBookings] = useState([]);
+  const [customReminders, setCustomReminders] = useState([]);
   const [currentMinutes, setCurrentMinutes] = useState(null);
   const [hydrated, setHydrated] = useState(false);
 
@@ -61,6 +63,8 @@ export function AppProvider({ children }) {
         if (Array.isArray(parsed.alertLog)) setAlertLog(parsed.alertLog);
         if (Array.isArray(parsed.medicines)) setMedicines(parsed.medicines);
         if (Array.isArray(parsed.routine)) setRoutine(parsed.routine);
+        if (Array.isArray(parsed.bookings)) setBookings(parsed.bookings);
+        if (Array.isArray(parsed.customReminders)) setCustomReminders(parsed.customReminders);
       }
     } catch {
       // Ignore storage errors in restricted browsing modes
@@ -101,12 +105,14 @@ export function AppProvider({ children }) {
           alertLog,
           medicines,
           routine,
+          bookings,
+          customReminders,
         })
       );
     } catch {
       // Ignore storage errors
     }
-  }, [snapshotIndex, fallStatus, sosActive, alertLog, medicines, routine, hydrated]);
+  }, [snapshotIndex, fallStatus, sosActive, alertLog, medicines, routine, bookings, customReminders, hydrated]);
 
   const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
   const vitals = DEMO_VITALS_SNAPSHOTS[snapshotIndex] || DEMO_VITALS_SNAPSHOTS[0];
@@ -175,6 +181,22 @@ export function AppProvider({ children }) {
     );
   }, []);
 
+  const addBooking = useCallback((booking) => {
+    setBookings((prev) => [{ id: `bk-${Date.now()}`, ...booking }, ...prev]);
+  }, []);
+
+  const cancelBooking = useCallback((id) => {
+    setBookings((prev) => prev.filter((item) => item.id !== id));
+  }, []);
+
+  const addCustomReminder = useCallback((reminder) => {
+    setCustomReminders((prev) => [{ id: `rem-${Date.now()}`, ...reminder }, ...prev]);
+  }, []);
+
+  const deleteCustomReminder = useCallback((id) => {
+    setCustomReminders((prev) => prev.filter((item) => item.id !== id));
+  }, []);
+
   const medicinesWithEffectiveStatus = medicines.map((med) => ({
     ...med,
     effectiveStatus: getEffectiveMedicineStatus(med, currentMinutes),
@@ -198,6 +220,12 @@ export function AppProvider({ children }) {
     setMedicineStatus,
     routine,
     toggleRoutineItem,
+    bookings,
+    addBooking,
+    cancelBooking,
+    customReminders,
+    addCustomReminder,
+    deleteCustomReminder,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
