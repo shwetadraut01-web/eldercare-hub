@@ -23,7 +23,6 @@ export default function Navbar() {
         { href: "/medicine", label: t.nav.medicine },
         { href: "/helpers", label: t.nav.helpers },
         { href: "/assistant", label: t.nav.assistant },
-        { href: "/register", label: t.nav.register },
       ]
     : [
         { href: "/", label: t.nav.home },

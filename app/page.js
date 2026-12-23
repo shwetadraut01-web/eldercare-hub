@@ -84,13 +84,15 @@ export default function HomePage() {
               </Link>
             )}
 
-            <Link
-              href="/register"
-              className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-brand-green px-5 py-4 text-xl font-bold text-white shadow-sm transition-colors hover:bg-brand-greenDark"
-            >
-              <UserPlus className="h-5 w-5 shrink-0" aria-hidden="true" />
-              {t.home.btnRegister}
-            </Link>
+            {(!currentUser || currentUser.role !== "patient") && (
+              <Link
+                href="/register"
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-brand-green px-5 py-4 text-xl font-bold text-white shadow-sm transition-colors hover:bg-brand-greenDark"
+              >
+                <UserPlus className="h-5 w-5 shrink-0" aria-hidden="true" />
+                {t.home.btnRegister}
+              </Link>
+            )}
 
             {currentUser && (
               <Link

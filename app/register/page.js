@@ -36,6 +36,7 @@ export default function RegisterPage() {
     t,
     visiblePatients,
     currentUser,
+    logout,
     accountExistsByEmail,
     registerPatient,
     removePatient,
@@ -239,6 +240,43 @@ export default function RegisterPage() {
 
   const getText = (val) => (typeof val === "string" ? val : val?.[lang] || val?.en || "");
 
+  // If already logged in as a Patient, don't show the registration form again
+  if (currentUser && currentUser.role === "patient") {
+    return (
+      <div className="mx-auto max-w-2xl rounded-3xl border-2 border-green-200 bg-white p-8 text-center shadow-sm sm:p-12">
+        <span className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-greenSoft text-brand-green">
+          <CheckCircle2 className="h-9 w-9" aria-hidden="true" />
+        </span>
+        <h1 className="text-3xl font-extrabold text-slate-900">
+          {lang === "ja"
+            ? `${currentUser.name} さんは既に登録・ログイン済みです`
+            : `Already Registered as ${currentUser.name}`}
+        </h1>
+        <p className="mt-3 text-xl text-slate-600">
+          {lang === "ja"
+            ? "別の患者様を登録する場合は、先にログアウトするかご家族アカウントから登録してください。"
+            : "Your patient account is already active. Open your dashboard or log out to register a different account."}
+        </p>
+        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+          <Link
+            href="/dashboard"
+            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-brand-blue px-7 py-4 text-xl font-bold text-white hover:bg-brand-blueDark"
+          >
+            {t.register.goDashboardBtn}
+            <ArrowRight className="h-5 w-5" aria-hidden="true" />
+          </Link>
+          <button
+            type="button"
+            onClick={logout}
+            className="rounded-2xl border-2 border-red-200 bg-brand-redSoft px-7 py-4 text-xl font-bold text-brand-red hover:bg-red-100"
+          >
+            {t.nav.logout}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-8">
       <div>
@@ -317,7 +355,7 @@ export default function RegisterPage() {
         </div>
       )}
 
-      <form noValidate onSubmit={handleSubmit} className="space-y-8">
+      <form noValidate autoComplete="off" onSubmit={handleSubmit} className="space-y-8">
         {/* Step 1: Patient Details + Patient Login */}
         <section className="rounded-3xl border-2 border-slate-200 bg-white p-6 shadow-sm sm:p-8">
           <div className="flex items-center gap-3">
@@ -420,6 +458,7 @@ export default function RegisterPage() {
               </label>
               <input
                 type="email"
+                autoComplete="off"
                 value={patientEmail}
                 onChange={(e) => setPatientEmail(e.target.value)}
                 placeholder="patient@example.com"
@@ -433,6 +472,7 @@ export default function RegisterPage() {
               </label>
               <input
                 type="password"
+                autoComplete="new-password"
                 value={patientPassword}
                 onChange={(e) => setPatientPassword(e.target.value)}
                 placeholder="••••••"
