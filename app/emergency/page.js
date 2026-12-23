@@ -41,6 +41,7 @@ function EmergencyContent() {
   const {
     lang,
     t,
+    currentUser,
     contacts,
     addContact,
     deleteContact,
@@ -50,6 +51,8 @@ function EmergencyContent() {
     getCurrentEmergencyMessage,
     alertLog,
   } = useApp();
+
+  const isDoctor = currentUser?.role === "doctor";
 
   const [showAddForm, setShowAddForm] = useState(false);
   const [name, setName] = useState("");
@@ -213,32 +216,34 @@ function EmergencyContent() {
               {t.emergency.demoPhoneNote}
             </p>
           </div>
-          <div className="flex flex-wrap gap-2.5">
-            <button
-              type="button"
-              onClick={handleQuickAddIndia112}
-              className="rounded-2xl border-2 border-red-200 bg-brand-redSoft px-4 py-3 text-base font-bold text-brand-red hover:bg-red-100"
-            >
-              {t.emergency.addQuickIndiaBtn}
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowAddForm((prev) => !prev)}
-              className="inline-flex items-center gap-2 rounded-2xl bg-brand-blue px-5 py-3 text-lg font-bold text-white hover:bg-brand-blueDark"
-            >
-              {showAddForm ? (
-                <>
-                  <X className="h-5 w-5" aria-hidden="true" />
-                  {t.emergency.hideContactFormBtn}
-                </>
-              ) : (
-                <>
-                  <UserPlus className="h-5 w-5" aria-hidden="true" />
-                  {t.emergency.addContactBtn}
-                </>
-              )}
-            </button>
-          </div>
+          {!isDoctor && (
+            <div className="flex flex-wrap gap-2.5">
+              <button
+                type="button"
+                onClick={handleQuickAddIndia112}
+                className="rounded-2xl border-2 border-red-200 bg-brand-redSoft px-4 py-3 text-base font-bold text-brand-red hover:bg-red-100"
+              >
+                {t.emergency.addQuickIndiaBtn}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowAddForm((prev) => !prev)}
+                className="inline-flex items-center gap-2 rounded-2xl bg-brand-blue px-5 py-3 text-lg font-bold text-white hover:bg-brand-blueDark"
+              >
+                {showAddForm ? (
+                  <>
+                    <X className="h-5 w-5" aria-hidden="true" />
+                    {t.emergency.hideContactFormBtn}
+                  </>
+                ) : (
+                  <>
+                    <UserPlus className="h-5 w-5" aria-hidden="true" />
+                    {t.emergency.addContactBtn}
+                  </>
+                )}
+              </button>
+            </div>
+          )}
         </div>
 
         {contactNotice && (
@@ -368,14 +373,16 @@ function EmergencyContent() {
                           <User className="h-6 w-6" aria-hidden="true" />
                         )}
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => deleteContact(contact.id)}
-                        aria-label={t.emergency.deleteContactBtn}
-                        className="rounded-xl p-2 text-slate-400 hover:bg-brand-redSoft hover:text-brand-red"
-                      >
-                        <Trash2 className="h-5 w-5" />
-                      </button>
+                      {!isDoctor && (
+                        <button
+                          type="button"
+                          onClick={() => deleteContact(contact.id)}
+                          aria-label={t.emergency.deleteContactBtn}
+                          className="rounded-xl p-2 text-slate-400 hover:bg-brand-redSoft hover:text-brand-red"
+                        >
+                          <Trash2 className="h-5 w-5" />
+                        </button>
+                      )}
                     </div>
                     <p className="mt-4 text-base font-bold text-brand-blue">
                       {roleText}

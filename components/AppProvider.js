@@ -445,6 +445,7 @@ export function AppProvider({ children }) {
 
   const updatePatientProfile = useCallback(
     (updates) => {
+      if (currentUser?.role !== "patient") return;
       updateActivePatient((p) => ({
         ...p,
         name: { en: updates.name, ja: updates.name },
@@ -454,7 +455,7 @@ export function AppProvider({ children }) {
         medicalNotes: updates.medicalNotes || "",
       }));
     },
-    [updateActivePatient]
+    [currentUser, updateActivePatient]
   );
 
   const addContact = useCallback(
@@ -654,6 +655,7 @@ export function AppProvider({ children }) {
 
   const setMedicineStatus = useCallback(
     (id, status) => {
+      if (currentUser?.role !== "patient") return;
       const timestamp =
         status === "taken"
           ? new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
@@ -665,11 +667,12 @@ export function AppProvider({ children }) {
         ),
       }));
     },
-    [updateActivePatient]
+    [currentUser, updateActivePatient]
   );
 
   const toggleRoutineItem = useCallback(
     (id) => {
+      if (currentUser?.role !== "patient") return;
       updateActivePatient((p) => ({
         ...p,
         routine: (p.routine || []).map((item) =>
@@ -677,7 +680,7 @@ export function AppProvider({ children }) {
         ),
       }));
     },
-    [updateActivePatient]
+    [currentUser, updateActivePatient]
   );
 
   const addBooking = useCallback((booking) => {

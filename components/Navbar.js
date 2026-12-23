@@ -14,21 +14,30 @@ export default function Navbar() {
 
   const anyAlert = visiblePatients.some((p) => p.fallStatus === "detected");
 
-  const links = currentUser
+  const links = !currentUser
     ? [
-        { href: "/", label: t.nav.home },
-        { href: "/dashboard", label: t.nav.dashboard },
-        { href: "/fall-detection", label: t.nav.fall },
-        { href: "/emergency", label: t.nav.emergency },
-        { href: "/medicine", label: t.nav.medicine },
-        { href: "/helpers", label: t.nav.helpers },
-        { href: "/assistant", label: t.nav.assistant },
-      ]
-    : [
         { href: "/", label: t.nav.home },
         { href: "/register", label: t.nav.register },
         { href: "/login", label: t.nav.login },
-      ];
+      ]
+    : currentUser.role === "doctor"
+      ? [
+          { href: "/", label: t.nav.home },
+          { href: "/dashboard", label: t.nav.dashboard },
+          { href: "/medicine", label: t.nav.medicine },
+          { href: "/fall-detection", label: t.nav.fall },
+          { href: "/emergency", label: t.nav.emergency },
+          { href: "/assistant", label: t.nav.assistant },
+        ]
+      : [
+          { href: "/", label: t.nav.home },
+          { href: "/dashboard", label: t.nav.dashboard },
+          { href: "/fall-detection", label: t.nav.fall },
+          { href: "/emergency", label: t.nav.emergency },
+          { href: "/medicine", label: t.nav.medicine },
+          { href: "/helpers", label: t.nav.helpers },
+          { href: "/assistant", label: t.nav.assistant },
+        ];
 
   const isActive = (href) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);

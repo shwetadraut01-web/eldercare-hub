@@ -29,6 +29,7 @@ export default function FallAlert() {
   const {
     lang,
     t,
+    currentUser,
     contacts,
     fallStatus,
     alarmPlaying,
@@ -37,6 +38,8 @@ export default function FallAlert() {
     triggerFallAlertSent,
     resetToSafe,
   } = useApp();
+
+  const isReadOnly = currentUser?.role !== "patient";
 
   const [countdownActive, setCountdownActive] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(COUNTDOWN_SECONDS);
@@ -193,14 +196,16 @@ export default function FallAlert() {
                   {t.fall.soundOffLabel}
                 </button>
               )}
-              <button
-                type="button"
-                onClick={handleResetSafe}
-                className="inline-flex items-center gap-2 rounded-2xl border-2 border-slate-300 bg-white px-6 py-4 text-xl font-bold text-slate-800 hover:bg-slate-50"
-              >
-                <RotateCcw className="h-5 w-5" aria-hidden="true" />
-                {t.fall.btnReset}
-              </button>
+              {!isReadOnly && (
+                <button
+                  type="button"
+                  onClick={handleResetSafe}
+                  className="inline-flex items-center gap-2 rounded-2xl border-2 border-slate-300 bg-white px-6 py-4 text-xl font-bold text-slate-800 hover:bg-slate-50"
+                >
+                  <RotateCcw className="h-5 w-5" aria-hidden="true" />
+                  {t.fall.btnReset}
+                </button>
+              )}
             </div>
           </div>
 
@@ -272,14 +277,25 @@ export default function FallAlert() {
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={handleSimulateFall}
-              className="w-full rounded-2xl bg-brand-red px-8 py-5 text-2xl font-extrabold text-white shadow-md transition-colors hover:bg-brand-redDark md:w-auto"
-            >
-              {t.fall.btnSimulate}
-            </button>
+            {!isReadOnly ? (
+              <button
+                type="button"
+                onClick={handleSimulateFall}
+                className="w-full rounded-2xl bg-brand-red px-8 py-5 text-2xl font-extrabold text-white shadow-md transition-colors hover:bg-brand-redDark md:w-auto"
+              >
+                {t.fall.btnSimulate}
+              </button>
+            ) : (
+              <span className="rounded-xl bg-white px-4 py-2.5 text-base font-bold text-brand-blue shadow-sm">
+                {t.auth.viewOnlyBadge}
+              </span>
+            )}
           </div>
+          {isReadOnly && (
+            <p className="mt-4 rounded-xl border border-blue-200 bg-white/90 px-4 py-2.5 text-base font-medium text-slate-700">
+              {t.auth.fallReadOnlyNote}
+            </p>
+          )}
         </div>
       )}
 

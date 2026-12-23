@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   Search,
@@ -13,6 +14,7 @@ import {
   Map,
   X,
   AlertCircle,
+  Stethoscope,
 } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
 import AuthGuard from "@/components/AuthGuard";
@@ -26,9 +28,37 @@ import {
 export default function HelpersPage() {
   return (
     <AuthGuard>
-      <HelpersContent />
+      <DoctorBlockWrapper />
     </AuthGuard>
   );
+}
+
+function DoctorBlockWrapper() {
+  const { currentUser, t } = useApp();
+
+  if (currentUser?.role === "doctor") {
+    return (
+      <div className="mx-auto max-w-2xl rounded-3xl border-2 border-blue-200 bg-white p-8 text-center shadow-sm sm:p-12">
+        <span className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-blueSoft text-brand-blue">
+          <Stethoscope className="h-8 w-8" aria-hidden="true" />
+        </span>
+        <h1 className="text-3xl font-extrabold text-slate-900">
+          {t.auth.helpersDoctorBlockedTitle}
+        </h1>
+        <p className="mt-3 text-xl text-slate-600">
+          {t.auth.helpersDoctorBlockedDesc}
+        </p>
+        <Link
+          href="/dashboard"
+          className="mt-8 inline-flex items-center justify-center rounded-2xl bg-brand-blue px-7 py-4 text-xl font-bold text-white hover:bg-brand-blueDark"
+        >
+          {t.auth.backToClinicalBtn}
+        </Link>
+      </div>
+    );
+  }
+
+  return <HelpersContent />;
 }
 
 function HelpersContent() {

@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckSquare, Square, Clock } from "lucide-react";
+import { CheckSquare, Square, Clock, Eye } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
 import AuthGuard from "@/components/AuthGuard";
 import MedicineCard from "@/components/MedicineCard";
@@ -18,6 +18,7 @@ function MedicineContent() {
   const {
     lang,
     t,
+    currentUser,
     medicines,
     setMedicineStatus,
     routine,
@@ -25,15 +26,26 @@ function MedicineContent() {
     lastCheckedTime,
   } = useApp();
 
+  // Only the Patient can mark medicines or daily routine checkboxes
+  const isReadOnly = currentUser?.role !== "patient";
+
   const completedCount = routine.filter((item) => item.done).length;
   const takenMedCount = medicines.filter((m) => m.effectiveStatus === "taken").length;
 
   return (
     <div className="space-y-10">
       <div>
-        <h1 className="text-3xl font-extrabold text-slate-900 sm:text-4xl">
-          {t.medicine.title}
-        </h1>
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="text-3xl font-extrabold text-slate-900 sm:text-4xl">
+            {t.medicine.title}
+          </h1>
+          {isReadOnly && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-blueSoft px-4 py-1 text-base font-bold text-brand-blue">
+              <Eye className="h-4 w-4" aria-hidden="true" />
+              {t.auth.viewOnlyBadge}
+            </span>
+          )}
+        </div>
         <p className="mt-1 text-xl text-slate-600">{t.medicine.subtitle}</p>
         {lastCheckedTime && (
           <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-4 py-1 text-base font-semibold text-slate-700">
@@ -43,9 +55,17 @@ function MedicineContent() {
         )}
       </div>
 
-      {/* Medicine Schedule: Morning / Afternoon / Night */}
       <PatientSwitcher />
 
+      {/* Read-Only Notice for Family / Doctor */}
+      {isReadOnly && (
+        <div className="flex items-start gap-3 rounded-2xl border-2 border-blue-200 bg-brand-blueSoft px-5 py-4 text-base font-semibold text-brand-blueDark">
+          <Eye className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+          <span>{t.auth.medReadOnlyNote}</span>
+        </div>
+      )}
+
+      {/* Medicine Schedule: Morning / Afternoon / Night */}
       <section className="space-y-5">
         <div>
           <h2 className="text-2xl font-extrabold text-slate-900 sm:text-3xl">
@@ -61,6 +81,7 @@ function MedicineContent() {
               med={med}
               lang={lang}
               t={t}
+              readOnly={isReadOnly}
               onSetStatus={setMedicineStatus}
             />
           ))}
@@ -74,9 +95,11 @@ function MedicineContent() {
             <h2 className="text-2xl font-extrabold text-slate-900 sm:text-3xl">
               {t.medicine.routineSectionTitle}
             </h2>
-            <p className="mt-1 text-lg text-slate-600">
-              {t.medicine.routineSubtitle}
-            </p>
+            {!isReadOnly && (
+              <p className="mt-1 text-lg text-slate-600">
+                {t.medicine.routineSubtitle}
+              </p>
+            )}
           </div>
           <span className="rounded-full bg-brand-greenSoft px-4 py-2 text-lg font-extrabold text-brand-greenDark">
             {completedCount} / {routine.length} {t.medicine.completedLabel}
@@ -87,17 +110,24 @@ function MedicineContent() {
           {routine.map((item) => (
             <label
               key={item.id}
-              className={`flex cursor-pointer items-center justify-between gap-4 rounded-2xl border-2 p-5 transition-colors ${
+              className={`flex items-center justify-between gap-4 rounded-2xl border-2 p-5 transition-colors ${
+                isReadOnly ? "cursor-default" : "cursor-pointer"
+              } ${
                 item.done
                   ? "border-green-200 bg-brand-greenSoft"
-                  : "border-slate-200 bg-white hover:bg-slate-50"
+                  : isReadOnly
+                    ? "border-slate-200 bg-slate-50"
+                    : "border-slate-200 bg-white hover:bg-slate-50"
               }`}
             >
               <div className="flex items-center gap-4">
                 <input
                   type="checkbox"
                   checked={item.done}
-                  onChange={() => toggleRoutineItem(item.id)}
+                  disabled={isReadOnly}
+                  onChange={() => {
+                    if (!isReadOnly) toggleRoutineItem(item.id);
+                  }}
                   className="sr-only"
                 />
                 {item.done ? (
