@@ -1,76 +1,226 @@
 # ElderCare Hub
 
-**Live Demo:** [https://eldercare-orpin.vercel.app](https://eldercare-orpin.vercel.app)  
-**Repository:** [https://github.com/shwetadraut01-web/eldercare-hub](https://github.com/shwetadraut01-web/eldercare-hub)
+**Accessible Senior Safety, Health Monitoring & Multi-Patient Care Platform**
+
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-eldercare--orpin.vercel.app-2563EB?style=flat-square)](https://eldercare-orpin.vercel.app)
+[![Next.js](https://img.shields.io/badge/Next.js-15-000000?style=flat-square&logo=next.js)](https://nextjs.org)
+[![React](https://img.shields.io/badge/React-19-2563EB?style=flat-square&logo=react)](https://react.dev)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-3.4-16A34A?style=flat-square&logo=tailwindcss)](https://tailwindcss.com)
+[![License: Academic](https://img.shields.io/badge/Purpose-Academic%20%26%20Demo-64748B?style=flat-square)](#)
 
 ---
 
-## Problem
+## Overview
 
-Elderly people living alone can fall and lose consciousness without anyone noticing.  
-When help arrives late, preventable injuries become life-threatening emergencies.
+Older adults living independently face serious risks during sudden falls, missed medications, and delayed emergency responses.  
+**ElderCare Hub** is a clean, multilingual (`EN | JP`), elderly-friendly web platform with large `18px+` text and `20px+` buttons that brings **multi-patient registration, role-based access, fall detection, SOS alerts, medicine tracking, household helper booking, and an AI medical assistant** into one unified interface.
 
-## Solution
+---
 
-ElderCare Hub is a clean, globally accessible, multilingual (`EN | JP`) senior safety and care platform designed with large `18px+` text and `20px+` buttons.  
-It brings together health monitoring, fall detection with a 10-second cancel countdown, instant SOS alerts, medicine reminders, daily routines, helper booking, and an AI medical assistant in one simple interface.
+## Key Features
 
-## Features
+- **Multi-Patient & Family Registration (`/register`)** — Register multiple elderly relatives (e.g., Grandfather and Grandmother) with **at least 3 family emergency contacts** and **1 assigned family doctor**. Reusing a family or doctor email links them across multiple patients with a single login.
+- **Role-Based Authentication (`/login`)** — Separate logins for **Patient**, **Family Member**, and **Doctor** with SHA-256 password hashing and strict patient-visibility isolation.
+- **Live Health Dashboard (`/dashboard`)** — Distinct dashboard views per role displaying Heart Rate, Blood Pressure, Steps (% of 5,000 goal), Sleep, Fall Status, Medicine Status, and Medication Adherence with clinical range badges.
+- **Fall Detection (`/fall-detection`)** — 4-step accelerometer workflow simulation with a full-screen red alert, audible Web Audio chime, **10-second cancel countdown**, and immediate family notification links if unanswered.
+- **Emergency SOS & Contacts (`/emergency`)** — One-tap instant **SOS** button (no countdown), 5 emergency scenario tags, live browser **GPS location** (Google Maps pin), **Call (`tel:`)**, **SMS (`sms:`)**, and **WhatsApp (`wa.me`)** buttons, plus a date-stamped **Alert Log**.
+- **Medicine Schedule & Daily Routine (`/medicine`)** — Morning, Afternoon, and Night doses that automatically display **Missed** in red when overdue, recorded-at timestamps, reset option for accidental taps, and 5 daily routine checkboxes *(Patient write access; Family/Doctor view-only)*.
+- **Helper Booking & Maharashtra Map (`/helpers`)** — Browse, search, and filter **18 helpers across Maharashtra, India** (all pricing in **INR `₹`**), duration-based totals (`1–4 hrs`), booking validation, confirmation modal, and an **on-demand interactive OpenStreetMap** (closed by default) with approximate straight-line distance, ETA, and Google Maps road directions. *(Available to Patients and Family only.)*
+- **Medical Assistant & Reminders (`/assistant`)** — General health Q&A chatbot (with safety disclaimer & 300-char limit), JPG/PNG/WebP image upload validation (`≤ 5 MB`) for medicine/prescription previews, and validated custom reminders.
 
-1. **Live Health Dashboard (`/dashboard`)** — Profile card for Demo - Sato Hanako (Age 78, Home) with Heart Rate, Blood Pressure, Steps, Sleep, Fall Status, Medicine Status, and **Try with Demo Data**.
-2. **Fall Detection with 10 sec Countdown (`/fall-detection`)** — Full-screen red alert with cancel option; automatically alerts family and hospital if unanswered.
-3. **Emergency SOS & Contacts (`/emergency`)** — One-tap red SOS button (no countdown, shows "Help is on the way"), Call links for Son, Daughter, and Nearest Hospital, plus a live Time + Alert + To Whom log.
-4. **Medicine Reminder & Daily Routine (`/medicine`)** — Morning, Afternoon, and Night tracking that automatically marks overdue unconfirmed doses as **Missed** in red, plus 5 daily routine checkboxes.
-5. **Helper Booking System & Maharashtra Map (`/helpers`)** — Browse, search, and filter 18 household helpers across Maharashtra, India (prices in **INR `₹`**), book with date/time, view where the helper is coming from on an interactive **Maharashtra OpenStreetMap** with distance/ETA and Google Maps route directions, and manage **My Bookings**.
-6. **AI Medical Assistant (`/assistant`)** — Health Q&A chatbot in easy language, Medicine Identification preview (Paracetamol sample info), Prescription Analyzer upload preview, and Custom Medicine Reminders.
-7. **Python Modules (`MediVision-main/`)** — Included HTML/CSS/JS, Flask (`app.py`), and Streamlit CNN+OCR (`app2.py`) modules.
+---
 
-## How Fall Detection Works
+## Role-Based Permissions Matrix
 
-In the real product, the phone or smartwatch accelerometer continuously checks for a fall using these 4 steps:
+| Module | Patient | Family Member | Doctor |
+| :--- | :---: | :---: | :---: |
+| **Dashboard (`/dashboard`)** | Edit own profile & vitals snapshot | Multi-patient monitor (**View-Only**) | Clinical overview, medical notes & adherence (**View-Only**) |
+| **Medicine & Routine (`/medicine`)** | Mark Taken / Missed / Reset & check routines | **View-Only** | **View-Only** |
+| **Fall Detection (`/fall-detection`)** | Trigger simulation & reset | **View-Only** (+ notify links on alert) | **View-Only** (+ notify links on alert) |
+| **Emergency SOS (`/emergency`)** | Full SOS + manage contacts | Call / SMS / WhatsApp + manage contacts | Call / SMS / WhatsApp (**contacts read-only**) |
+| **Helpers & Map (`/helpers`)** | Browse, map & book helpers | Browse, map & book helpers for patient | **Restricted** |
+| **Medical Assistant (`/assistant`)** | Full access | Full access | Reference access |
 
-1. **Sudden Drop** — Detects a rapid downward acceleration.
-2. **Tilt >70 Degree** — Confirms body orientation tilted beyond 70 degrees.
-3. **No Movement 10 Sec** — Verifies no recovery motion for 10 seconds.
-4. **Alert Sent** — Starts a 10-second cancel countdown; if not cancelled, sends an emergency alert to Family + Nearest Hospital and records it in the Alert Log.
+---
 
-For this web demo, the **Simulate Fall** button runs the exact same alert and countdown flow (implemented in `data/data.js` and `components/FallAlert.js`).
+## System Architecture
 
-## How To Run
+```mermaid
+flowchart TD
+    subgraph Users["User Roles"]
+        P["Patient Account"]
+        F["Family Member (Min 3)"]
+        D["Family Doctor (Min 1)"]
+    end
+
+    subgraph Client["Next.js App Router (JavaScript + React + Tailwind CSS)"]
+        NAV["Navbar + EN/JP Toggle"]
+        AUTH["AuthGuard & Role Scoping (data/auth.js)"]
+        CTX["AppProvider State Context (SHA-256 Auth)"]
+        VAL["Input & Clinical Validators (data/validation.js)"]
+    end
+
+    subgraph Pages["Application Pages"]
+        REG["/register - Multi-Patient Onboarding"]
+        LOG["/login - Role-Based Sign In"]
+        DASH["/dashboard - Role-Specific Monitor"]
+        FALL["/fall-detection - 10s Countdown Alert"]
+        SOS["/emergency - SOS, GPS & Alert Log"]
+        MED["/medicine - Schedule & Daily Routine"]
+        HELP["/helpers - 18 Helpers + INR + Map"]
+        ASST["/assistant - Health Q&A & Reminders"]
+    end
+
+    subgraph Services["Browser & External Integrations"]
+        LS["Browser localStorage (Session & Data)"]
+        GEO["Geolocation API & Web Audio Alarm"]
+        OSM["OpenStreetMap Embed & Google Maps Directions"]
+        API["Vercel Serverless API (/api/send-alert)"]
+        EXT["Optional: Twilio SMS & Resend Email"]
+    end
+
+    P --> NAV
+    F --> NAV
+    D --> NAV
+    NAV --> AUTH
+    AUTH --> CTX
+    CTX --> VAL
+    CTX --> Pages
+
+    REG --> CTX
+    LOG --> CTX
+    DASH --> LS
+    MED --> LS
+    HELP --> OSM
+    SOS --> GEO
+    FALL --> GEO
+    SOS --> API
+    FALL --> API
+    API -. "When env vars set" .-> EXT
+```
+
+---
+
+## Fall Detection Workflow
+
+In production hardware (phone or smartwatch accelerometer), a fall alert evaluates:
+
+1. **Sudden Drop** — Rapid downward acceleration detected.
+2. **Tilt > 70°** — Orientation shifts beyond 70 degrees.
+3. **No Movement (10 sec)** — No recovery motion detected for 10 seconds.
+4. **Countdown & Alert** — Full-screen red alert with audible chime and a **10-second cancel window**. If not cancelled, the alert is logged with live GPS and notification actions for all linked family members and the assigned doctor.
+
+---
+
+## Demo Accounts
+
+All pre-seeded demo accounts share the password: **`Demo@123`**
+
+| Role | Email | Access Scope |
+| :--- | :--- | :--- |
+| **Patient** | `patient@demo.com` | *Demo - Sato Hanako* (Full patient controls) |
+| **Family (Son)** | `son@demo.com` | *Demo - Sato Hanako* (Monitor + book helpers) |
+| **Family (Daughter)** | `daughter@demo.com` | *Demo - Sato Hanako* (Monitor + book helpers) |
+| **Family (Relative)** | `relative@demo.com` | *Demo - Sato Hanako* (Monitor + book helpers) |
+| **Doctor** | `doctor@demo.com` | *Demo - Sato Hanako* (Clinical view-only) |
+
+---
+
+## Project Structure
+
+```text
+eldercare-hub/
+├── app/
+│   ├── api/send-alert/route.js   # Optional Twilio SMS / Resend Email API route
+│   ├── assistant/page.js         # AI health Q&A, image preview & custom reminders
+│   ├── dashboard/page.js         # Distinct Patient, Family & Doctor dashboards
+│   ├── emergency/page.js         # Instant SOS, GPS, contacts & alert log
+│   ├── fall-detection/page.js    # Fall simulation & 10-second alert workflow
+│   ├── helpers/page.js           # 18 Maharashtra helpers (INR) & booking flow
+│   ├── login/page.js             # Role-based sign-in with demo account chips
+│   ├── medicine/page.js          # Medicine tracker & daily routine checkboxes
+│   ├── register/page.js          # Multi-patient, 3+ family & doctor registration
+│   ├── globals.css               # Tailwind layers & accessible styles
+│   ├── layout.js                 # Root layout with AppProvider & Navbar
+│   └── page.js                   # Landing page
+├── components/
+│   ├── AppProvider.js            # Multi-patient state, RBAC & localStorage sync
+│   ├── AuthGuard.js              # Route guard for authenticated access
+│   ├── DashboardCard.js          # Reusable vitals card with range badge
+│   ├── FallAlert.js              # Countdown overlay & emergency action links
+│   ├── MaharashtraMap.js         # Collapsible OpenStreetMap helper location map
+│   ├── MedicineCard.js           # Medicine card (interactive or view-only)
+│   ├── Navbar.js                 # Role-aware navigation & EN/JP toggle
+│   ├── PatientSwitcher.js        # Scoped active patient selector
+│   └── SOSButton.js              # Scenario selector & instant SOS trigger
+├── data/
+│   ├── alertUtils.js             # GPS, alarm audio, phone/email validation & links
+│   ├── auth.js                   # SHA-256 password hashing & role scoping helpers
+│   ├── data.js                   # Demo data, Maharashtra helpers & EN/JP strings
+│   └── validation.js             # Date/time, upload, reminder & vital assessors
+├── public/
+│   └── sato-hanako.jpg           # Demo portrait asset
+├── MediVision-main/              # Original HTML/CSS/JS, Flask & Streamlit OCR archive
+├── jsconfig.json
+├── next.config.mjs
+├── package.json
+├── postcss.config.mjs
+└── tailwind.config.js
+```
+
+---
+
+## Getting Started
+
+### Prerequisites
+- **Node.js** `18+` and **npm**
+
+### Run Locally
 
 ```bash
+git clone https://github.com/shwetadraut01-web/eldercare-hub.git
+cd eldercare-hub
 npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open [http://localhost:3000](http://localhost:3000).
 
-To create a production build:
+### Production Build
 
 ```bash
 npm run build
 npm start
 ```
 
-## Tech Stack
+### Deploy on Vercel
 
-- **Next.js** (App Router)
-- **React**
-- **Tailwind CSS**
-- **JavaScript** (No TypeScript, No backend required for the web demo)
-- **Vercel** (Live deployment)
-- **Additional Modules:** Python Flask, Streamlit, TensorFlow/OCR, Bootstrap, HTML/CSS/JS inside `MediVision-main/`
+```bash
+npx vercel --prod
+```
 
-## Screenshots
+#### Optional Environment Variables (Automatic Background Alerts)
 
-### Home Page
-![ElderCare Hub Home Page](./screenshots/home.png)
+To enable silent automatic SMS and email delivery via `/api/send-alert`, add these inside **Vercel → Project Settings → Environment Variables**:
 
-### Health Dashboard
-![ElderCare Hub Dashboard](./screenshots/dashboard.png)
+| Variable | Purpose |
+| :--- | :--- |
+| `RESEND_API_KEY` | Automatic email alerts via Resend |
+| `ALERT_FROM_EMAIL` | Verified sender email address |
+| `TWILIO_ACCOUNT_SID` | Automatic SMS alerts via Twilio |
+| `TWILIO_AUTH_TOKEN` | Twilio authentication token |
+| `TWILIO_FROM_NUMBER` | Twilio sender phone number |
 
-### Fall Detection Alert
-![ElderCare Hub Fall Detection](./screenshots/fall.png)
+Without these variables, the app honestly reports that server delivery is unconfigured and provides instant one-tap **Call**, **SMS**, and **WhatsApp** alert buttons.
+
+---
+
+## Current Scope & Production Notes
+
+- Accounts and patient records are currently stored in browser **`localStorage`** with SHA-256 hashed passwords—ideal for demos and single-browser testing.
+- For **true multi-device production deployment** (where separate phones for Patient, Family Members, and Doctor sync securely in real time), connect a cloud backend such as **Supabase Auth + PostgreSQL** or **Firebase Auth + Firestore** with server-side access policies.
+
+---
 
 ## Authors
 
