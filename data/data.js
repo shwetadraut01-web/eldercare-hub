@@ -513,24 +513,6 @@ export function detectFallFromAccelerometer({
   };
 }
 
-export const FALL_DETECTION_CODE_SNIPPET = `// Real product reads phone / smartwatch accelerometer data
-// Fall = Sudden Drop + Tilt > 70° + No Movement for 10 sec
-
-function detectFall({ suddenDropDetected, tiltAngleDegrees, noMovementSeconds }) {
-  const isSuddenDrop = suddenDropDetected === true;
-  const isSevereTilt = tiltAngleDegrees > 70;
-  const isNoMovement = noMovementSeconds >= 10;
-
-  if (isSuddenDrop && isSevereTilt && isNoMovement) {
-    // 1. Turn screen RED & start 10-second cancel countdown
-    // 2. If user taps "I'm Okay - Cancel" -> Back to Safe
-    // 3. If no response in 10 sec -> Alert Family + Hospital
-    return { fallDetected: true, countdownSeconds: 10 };
-  }
-
-  return { fallDetected: false, status: "Safe" };
-}`;
-
 // ============================================================
 // Complete Bilingual UI Strings (EN | JP)
 // ============================================================
@@ -546,10 +528,6 @@ export const TRANSLATIONS = {
       medicine: "Medicine",
       helpers: "Helpers",
       assistant: "Assistant",
-    },
-    footer: {
-      text: "ElderCare Hub — Unified senior safety, health monitoring, and daily care platform (Demo Mode).",
-      authors: "Authors: Shreya Raut, Shweta Raut, Mrunali Kulkarni, Atharva Jadhao",
     },
     home: {
       badge: "Built for Seniors & Families Worldwide",
@@ -686,8 +664,6 @@ export const TRANSLATIONS = {
         { num: "3", title: "No Movement 10 Sec", desc: "No recovery motion is detected for 10 seconds." },
         { num: "4", title: "Alert Sent", desc: "Family and nearest hospital are notified instantly." },
       ],
-      codeTitle: "Fall Detection Logic (JavaScript)",
-      codeSubtitle: "Real accelerometer threshold condition used with the demo flow:",
       viewAlertLog: "View Alert Log",
     },
     emergency: {
@@ -845,10 +821,6 @@ export const TRANSLATIONS = {
       helpers: "ヘルパー予約",
       assistant: "医療アシスタント",
     },
-    footer: {
-      text: "ElderCare Hub — 高齢者の安全・健康管理・生活支援プラットフォーム（デモモード）。",
-      authors: "制作チーム：Shreya Raut, Shweta Raut, Mrunali Kulkarni, Atharva Jadhao",
-    },
     home: {
       badge: "世界中の高齢者とご家族のために設計",
       title: "ElderCare Hub - 高齢者の安全と、ご家族の安心を。",
@@ -984,8 +956,6 @@ export const TRANSLATIONS = {
         { num: "3", title: "10秒間の無動作", desc: "10秒間、起き上がる動きがないか確認します。" },
         { num: "4", title: "アラート送信", desc: "ご家族と最寄りの病院へすぐに通知します。" },
       ],
-      codeTitle: "転倒検知ロジック（JavaScript）",
-      codeSubtitle: "加速度センサーの判定条件とデモ動作のコード：",
       viewAlertLog: "アラート履歴を見る",
     },
     emergency: {

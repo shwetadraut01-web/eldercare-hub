@@ -11,7 +11,6 @@ import {
   Activity,
 } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
-import { FALL_DETECTION_CODE_SNIPPET } from "@/data/data";
 
 const COUNTDOWN_SECONDS = 10;
 
@@ -251,19 +250,6 @@ export default function FallAlert() {
               </div>
             );
           })}
-        </div>
-      </section>
-
-      {/* Code Logic Section */}
-      <section className="rounded-3xl border-2 border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-        <h2 className="text-2xl font-bold text-slate-900">
-          {t.fall.codeTitle}
-        </h2>
-        <p className="mt-2 text-lg text-slate-600">{t.fall.codeSubtitle}</p>
-        <div className="mt-4 overflow-x-auto rounded-2xl bg-slate-900 p-5 text-slate-100">
-          <pre className="text-sm leading-relaxed sm:text-base">
-            <code>{FALL_DETECTION_CODE_SNIPPET}</code>
-          </pre>
         </div>
       </section>
     </div>
